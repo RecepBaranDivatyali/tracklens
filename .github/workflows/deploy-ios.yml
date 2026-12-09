@@ -154,7 +154,7 @@ jobs:
         run: |
           BUILD_NUM=${{ github.run_number }}
           xcodebuild archive \
-            -project ios/App/App.xcodeproj \
+            -workspace ios/App/App.xcworkspace \
             -scheme App \
             -configuration Release \
             -archivePath build/App.xcarchive \
