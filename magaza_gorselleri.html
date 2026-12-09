@@ -1,372 +1,506 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Google Play Mağaza Görselleri İndirici (Özellik Grafiği & Ekran Görüntüleri)</title>
+  <title>TrackLens Store Graphics Studio (EN &amp; TR)</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0b0d14; color: #f0f3f8; padding: 30px 20px 80px; }
-    .header { text-align: center; max-width: 800px; margin: 0 auto 36px; }
-    h1 { font-size: 26px; margin-bottom: 8px; }
-    p { color: #8c93a8; font-size: 14px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+    body { background: #07080d; color: #f1f5f9; padding: 32px 24px 80px; }
+    .topbar { max-width: 1200px; margin: 0 auto 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    .topbar h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .topbar p { color: #94a3b8; font-size: 13px; margin-top: 4px; }
+    .lang-switch { display: flex; gap: 8px; background: #121521; padding: 6px; border-radius: 12px; border: 1px solid #22283a; }
+    .lang-btn { border: none; background: transparent; color: #94a3b8; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .lang-btn.active { background: #ff2e63; color: #fff; }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; max-width: 1100px; margin: 0 auto; }
-    .card { background: #131722; border: 1px solid #232838; border-radius: 18px; padding: 20px; text-align: center; }
-    .preview { width: 100%; border-radius: 12px; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); border: 1px solid #232838; display: block; }
-    
-    h3 { font-size: 16px; margin-bottom: 6px; }
-    .dim { font-size: 12px; color: #ff6b95; font-weight: 700; margin-bottom: 14px; }
-    
-    .btn {
-      background: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
-      color: #fff;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      width: 100%;
-    }
-    .btn:hover { opacity: 0.9; }
+    .section-title { max-width: 1200px; margin: 0 auto 16px; font-size: 15px; font-weight: 700; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.08em; }
+    .grid { max-width: 1200px; margin: 0 auto 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+    .card { background: #111420; border: 1px solid #22283a; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+    .card-head strong { color: #f8fafc; }
+    .card-head span { color: #ff6b93; font-weight: 700; font-size: 12px; }
 
-    canvas { display: none; }
+    .thumb-wrap { position: relative; width: 100%; overflow: hidden; border-radius: 12px; border: 1px solid #22283a; background: #090a0f; }
+    .thumb-wrap.banner { aspect-ratio: 1024 / 500; }
+    .thumb-wrap.phone { aspect-ratio: 9 / 16; max-height: 440px; margin: 0 auto; }
+    .scale-inner { transform-origin: top left; position: absolute; top: 0; left: 0; }
+
+    /* EXPORT ARTBOARD STYLES */
+    .artboard { position: relative; overflow: hidden; background: linear-gradient(155deg, #090a0f 0%, #141721 100%); color: #f8fafc; }
+    .artboard.banner { width: 1024px; height: 500px; display: flex; align-items: center; justify-content: space-between; padding: 0 72px; }
+    .artboard.phone { width: 1080px; height: 1920px; display: flex; flex-direction: column; align-items: center; padding: 110px 76px 0; }
+
+    .glow-red { position: absolute; border-radius: 50%; filter: blur(90px); background: rgba(255, 46, 99, 0.24); pointer-events: none; }
+    .glow-green { position: absolute; border-radius: 50%; filter: blur(90px); background: rgba(46, 213, 115, 0.14); pointer-events: none; }
+
+    /* Banner Layout */
+    .banner-left { position: relative; z-index: 2; max-width: 600px; }
+    .badge-eyebrow { display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 46, 99, 0.14); border: 1px solid rgba(255, 46, 99, 0.35); color: #ff6b93; font-size: 16px; font-weight: 800; letter-spacing: 0.08em; padding: 8px 16px; border-radius: 999px; margin-bottom: 20px; }
+    .banner-title { font-size: 50px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.08; margin-bottom: 14px; }
+    .banner-sub { font-size: 22px; color: #94a3b8; line-height: 1.4; margin-bottom: 28px; }
+    .pill-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .pill { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); padding: 10px 18px; border-radius: 999px; font-size: 15px; font-weight: 700; color: #e2e8f0; }
+
+    .banner-icon { position: relative; z-index: 2; width: 230px; height: 230px; border-radius: 54px; background: #0e1321; border: 3px solid #262f47; box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    /* Phone Scene Layout */
+    .scene-header { position: relative; z-index: 2; text-align: center; width: 100%; margin-bottom: 58px; }
+    .scene-eyebrow { display: inline-block; background: rgba(46, 213, 115, 0.13); border: 1px solid rgba(46, 213, 115, 0.35); color: #2ed573; font-size: 24px; font-weight: 800; letter-spacing: 0.1em; padding: 12px 26px; border-radius: 999px; margin-bottom: 26px; }
+    .scene-title { font-size: 64px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.12; margin-bottom: 20px; }
+    .scene-sub { font-size: 30px; color: #94a3b8; line-height: 1.4; max-width: 880px; margin: 0 auto; }
+
+    .phone-frame { position: relative; z-index: 2; width: 880px; flex: 1; background: #0d1018; border: 10px solid #232a3d; border-bottom: none; border-radius: 68px 68px 0 0; padding: 36px 38px 0; box-shadow: 0 -20px 80px rgba(0, 0, 0, 0.7); display: flex; flex-direction: column; gap: 24px; }
+    .phone-notch { width: 210px; height: 34px; background: #191f2e; border-radius: 20px; margin: 0 auto 8px; }
+    .app-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 4px 14px; border-bottom: 1px solid #1e2436; }
+    .app-brand { display: flex; align-items: center; gap: 16px; }
+    .app-brand-name { font-size: 32px; font-weight: 800; }
+    .app-badge { background: rgba(46, 213, 115, 0.14); color: #2ed573; border: 1px solid rgba(46, 213, 115, 0.3); padding: 8px 18px; border-radius: 999px; font-size: 20px; font-weight: 700; }
+
+    /* Mockup UI Components */
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .stat-box { background: #141927; border: 1px solid #222a3f; border-radius: 26px; padding: 24px 26px; }
+    .stat-box.accent { border-color: rgba(255, 46, 99, 0.55); background: linear-gradient(145deg, rgba(255, 46, 99, 0.14), #141927); }
+    .stat-box.green { border-color: rgba(46, 213, 115, 0.45); background: linear-gradient(145deg, rgba(46, 213, 115, 0.12), #141927); }
+    .stat-label { font-size: 22px; color: #94a3b8; font-weight: 600; margin-bottom: 10px; }
+    .stat-val { font-size: 48px; font-weight: 900; letter-spacing: -0.02em; }
+    .stat-val.red { color: #ff4777; }
+    .stat-val.green { color: #2ed573; }
+
+    .tabs { display: flex; gap: 12px; }
+    .tab { flex: 1; text-align: center; padding: 16px 10px; border-radius: 18px; font-size: 21px; font-weight: 700; background: #141927; color: #94a3b8; border: 1px solid #222a3f; }
+    .tab.active { background: #ff2e63; color: #fff; border-color: #ff2e63; }
+
+    .search-bar { display: flex; align-items: center; justify-content: space-between; background: #141927; border: 1.5px solid #2a334d; border-radius: 22px; padding: 20px 24px; font-size: 24px; color: #e2e8f0; }
+    .user-list { display: flex; flex-direction: column; gap: 16px; }
+    .user-row { display: flex; align-items: center; justify-content: space-between; background: #141927; border: 1px solid #222a3f; border-radius: 24px; padding: 22px 24px; }
+    .user-left { display: flex; align-items: center; gap: 18px; }
+    .avatar { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, #2b344e, #1a2033); display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; color: #cbd5e1; border: 2px solid #333e5c; }
+    .uname { font-size: 25px; font-weight: 700; color: #f8fafc; }
+    .umeta { font-size: 20px; color: #94a3b8; margin-top: 4px; }
+    .umeta.warn { color: #ff6b93; font-weight: 600; }
+    .action-chip { background: rgba(255, 255, 255, 0.07); border: 1px solid #2e3854; color: #e2e8f0; padding: 12px 20px; border-radius: 16px; font-size: 20px; font-weight: 700; }
+
+    .dropzone { border: 3px dashed #3b4668; background: linear-gradient(180deg, rgba(46, 213, 115, 0.06), #121726); border-radius: 34px; padding: 62px 36px; text-align: center; }
+    .drop-icon { font-size: 76px; margin-bottom: 18px; }
+    .drop-title { font-size: 34px; font-weight: 800; margin-bottom: 12px; }
+    .drop-sub { font-size: 24px; color: #94a3b8; line-height: 1.45; margin-bottom: 28px; }
+    .primary-cta { display: inline-block; background: #ff2e63; color: #fff; font-size: 25px; font-weight: 800; padding: 20px 42px; border-radius: 20px; }
+
+    .trust-stack { display: flex; flex-direction: column; gap: 16px; }
+    .trust-item { display: flex; align-items: center; gap: 20px; background: #141927; border: 1px solid #222a3f; border-radius: 24px; padding: 24px; }
+    .trust-dot { width: 54px; height: 54px; border-radius: 16px; background: rgba(46, 213, 115, 0.14); color: #2ed573; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; flex-shrink: 0; }
+    .trust-text strong { display: block; font-size: 24px; margin-bottom: 4px; }
+    .trust-text span { font-size: 20px; color: #94a3b8; }
+
+    .step-card { display: flex; align-items: flex-start; gap: 22px; background: #141927; border: 1px solid #222a3f; border-radius: 26px; padding: 26px; }
+    .step-num { width: 54px; height: 54px; border-radius: 18px; background: #ff2e63; color: #fff; font-size: 26px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .step-body strong { display: block; font-size: 26px; margin-bottom: 8px; }
+    .step-body p { font-size: 21px; color: #94a3b8; line-height: 1.4; }
+
+    body.export-mode { padding: 0; background: transparent; overflow: hidden; }
+    body.export-mode .topbar, body.export-mode .section-title, body.export-mode .grid { display: none; }
   </style>
 </head>
 <body>
-
-  <div class="header">
-    <h1>Google Play Mağaza Görselleri (Tek Tıkla İndir)</h1>
-    <p>Google Play Console'un zorunlu kıldığı <strong>Özellik Grafiği (1024x500)</strong> ve <strong>Ekran Görüntüleri (1080x1920)</strong> birebir standartlarda hazırlandı.</p>
-  </div>
-
-  <div class="grid">
-    <!-- 1. Özellik Grafiği (1024x500) -->
-    <div class="card">
-      <img id="img_banner" class="preview" alt="Özellik Grafiği">
-      <h3>1. Özellik Grafiği (Feature Graphic)</h3>
-      <div class="dim">Tam 1024 x 500 px (Zorunlu)</div>
-      <button class="btn" onclick="downloadImage('canvas_banner', 'ozellik-grafigi-1024x500.png')">PNG Olarak İndir</button>
+  <div class="topbar">
+    <div>
+      <h1>TrackLens Store Graphics Studio</h1>
+      <p>Copyright-safe EN (default) &amp; TR store assets matching <code>marketing/ASO_VE_GORSEL_BRIEF.md</code></p>
     </div>
-
-    <!-- 2. Ekran Görüntüsü 1 (1080x1920) -->
-    <div class="card">
-      <img id="img_ss1" class="preview" style="max-height: 280px; width: auto; margin: 0 auto 14px;" alt="Ekran Görüntüsü 1">
-      <h3>2. Ekran Görüntüsü 1 (Analiz Paneli)</h3>
-      <div class="dim">Tam 1080 x 1920 px (Zorunlu)</div>
-      <button class="btn" onclick="downloadImage('canvas_ss1', 'ekran-goruntusu-1.png')">PNG Olarak İndir</button>
-    </div>
-
-    <!-- 3. Ekran Görüntüsü 2 (1080x1920) -->
-    <div class="card">
-      <img id="img_ss2" class="preview" style="max-height: 280px; width: auto; margin: 0 auto 14px;" alt="Ekran Görüntüsü 2">
-      <h3>3. Ekran Görüntüsü 2 (Şifresiz Yükleme)</h3>
-      <div class="dim">Tam 1080 x 1920 px (Zorunlu)</div>
-      <button class="btn" onclick="downloadImage('canvas_ss2', 'ekran-goruntusu-2.png')">PNG Olarak İndir</button>
+    <div class="lang-switch">
+      <button class="lang-btn active" id="btn-en" onclick="setLang('en')">English (EN)</button>
+      <button class="lang-btn" id="btn-tr" onclick="setLang('tr')">Türkçe (TR)</button>
     </div>
   </div>
 
-  <canvas id="canvas_banner" width="1024" height="500"></canvas>
-  <canvas id="canvas_ss1" width="1080" height="1920"></canvas>
-  <canvas id="canvas_ss2" width="1080" height="1920"></canvas>
+  <div class="section-title" id="sec-title">Preview Grid</div>
+  <div class="grid" id="preview-grid"></div>
+  <div id="export-stage"></div>
 
   <script>
-    // 1. RENDER FEATURE GRAPHIC (1024 x 500)
-    function renderBanner() {
-      const c = document.getElementById('canvas_banner');
-      const ctx = c.getContext('2d');
-
-      // Background
-      const bgGrad = ctx.createLinearGradient(0, 0, 1024, 500);
-      bgGrad.addColorStop(0, '#090b12');
-      bgGrad.addColorStop(1, '#151928');
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, 1024, 500);
-
-      // Glow effect right side
-      const glow = ctx.createRadialGradient(800, 250, 20, 800, 250, 320);
-      glow.addColorStop(0, 'rgba(225, 48, 108, 0.35)');
-      glow.addColorStop(1, 'transparent');
-      ctx.fillStyle = glow;
-      ctx.fillRect(400, 0, 624, 500);
-
-      // Left texts
-      ctx.fillStyle = '#ff6b95';
-      ctx.font = 'bold 18px -apple-system, sans-serif';
-      ctx.fillText('100% GÜVENLİ • SIFIR ŞİFRE', 80, 170);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 52px -apple-system, sans-serif';
-      ctx.fillText('TrackLens', 80, 235);
-
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '300 24px -apple-system, sans-serif';
-      ctx.fillText('Instagram Takipçi ve Çıkanlar Analizi', 80, 280);
-
-      // Badges
-      function drawPill(text, x, y) {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect(x, y, 160, 42, 21);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#e2e8f0';
-        ctx.font = '600 15px -apple-system, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(text, x + 80, y + 26);
-        ctx.textAlign = 'left';
+    const DATA = {
+      en: {
+        banner: {
+          badge: "100% ON-DEVICE • ZERO LOGIN",
+          title: "TrackLens: Unfollow Tracker",
+          subtitle: "Safe Follower Audit • Direct ZIP Analysis • Snapshot Compare",
+          pills: ["Zero Ban Risk", "100% Offline", "ZIP / JSON / HTML"]
+        },
+        brand: "TrackLens",
+        badgeOffline: "100% On-Device",
+        scenes: [
+          {
+            id: "01-not-following-back",
+            eyebrow: "INSTANT FOLLOWER AUDIT",
+            title: "See Who Doesn't Follow You Back",
+            subtitle: "Clean dashboard for unfollowers, fans, mutuals, and pending requests",
+            type: "dashboard"
+          },
+          {
+            id: "02-zero-password-import",
+            eyebrow: "100% SAFE • ZERO PASSWORD",
+            title: "Your Account Never Leaves Your Hands",
+            subtitle: "Import your official export ZIP directly—processed 100% offline on-device",
+            type: "import"
+          },
+          {
+            id: "03-history-compare",
+            eyebrow: "TIMELINE SNAPSHOTS",
+            title: "Compare Dates, Spot Every Change",
+            subtitle: "Save local snapshots and see lost or new followers between exports",
+            type: "history"
+          },
+          {
+            id: "04-smart-filters-tools",
+            eyebrow: "SEARCH & ONE-TAP TOOLS",
+            title: "Filter, Search & Copy in Seconds",
+            subtitle: "Spot deleted accounts, search usernames, copy lists & jump to profiles",
+            type: "tools"
+          },
+          {
+            id: "05-easy-4-step-guide",
+            eyebrow: "BUILT-IN 4-STEP GUIDE",
+            title: "Ready in 60 Seconds",
+            subtitle: "Clear step-by-step instructions for both JSON and HTML export files",
+            type: "guide"
+          }
+        ],
+        ui: {
+          notBack: "Not Following Back",
+          fans: "Fans",
+          mutual: "Mutuals",
+          pending: "Pending",
+          copyList: "Copy List",
+          profileBtn: "Profile ↗",
+          deletedTag: "Deleted / Deactivated",
+          activeTag: "Exported on Dec 08",
+          dropTitle: "Drop Your Export ZIP Here",
+          dropSub: "Select your official .zip, .json or .html export file. No unzipping needed.",
+          dropBtn: "Select Export File",
+          trust: [
+            ["Zero Password", "Never asks for login or account credentials"],
+            ["100% Offline Analysis", "All follower lists stay strictly inside your phone"],
+            ["Zero Ads & Trackers", "No external servers, analytics, or data collection"]
+          ],
+          snapTitle: "Snapshot Comparison",
+          snapSub: "Nov 18, 2026  vs  Dec 08, 2026",
+          lostLabel: "Unfollowed You",
+          gainedLabel: "New Followers",
+          searchValue: "alex",
+          steps: [
+            ["Request Official Export", "Open your account center and request follower/following data."],
+            ["Choose JSON or HTML", "Select any date range and download the official .zip archive."],
+            ["Open ZIP in TrackLens", "Pick the downloaded .zip directly—no manual extraction."],
+            ["Review & Save Snapshot", "Inspect unfollowers and save a dated snapshot for next time."]
+          ]
+        }
+      },
+      tr: {
+        banner: {
+          badge: "%100 CİHAZ İÇİ • SIFIR ŞİFRE",
+          title: "TrackLens: Takipçi Analizi",
+          subtitle: "Güvenli Analiz • Doğrudan ZIP Yükleme • Geçmiş Karşılaştırma",
+          pills: ["Ban Riski Yok", "%100 Çevrimdışı", "ZIP / JSON / HTML"]
+        },
+        brand: "TrackLens",
+        badgeOffline: "%100 Cihaz İçi",
+        scenes: [
+          {
+            id: "01-not-following-back",
+            eyebrow: "ANINDA TAKİPÇİ ANALİZİ",
+            title: "Seni Geri Takip Etmeyenleri Gör",
+            subtitle: "Geri dönmeyenler, hayranlar, ortaklar ve bekleyen istekler tek ekranda",
+            type: "dashboard"
+          },
+          {
+            id: "02-zero-password-import",
+            eyebrow: "%100 GÜVENLİ • SIFIR ŞİFRE",
+            title: "Hesabın Asla Riske Girmez",
+            subtitle: "Resmi veri ZIP dosyanı doğrudan yükle; tüm analiz cihazında çevrimdışı yapılır",
+            type: "import"
+          },
+          {
+            id: "03-history-compare",
+            eyebrow: "GEÇMİŞ KAYIT & KIYASLAMA",
+            title: "İki Tarih Arasındaki Farkı Bul",
+            subtitle: "Anlık kayıtlarını sakla, yeni dosyayla karşılaştırıp çıkanları anında gör",
+            type: "history"
+          },
+          {
+            id: "04-smart-filters-tools",
+            eyebrow: "ARAMA & HIZLI ARAÇLAR",
+            title: "Filtrele, Ara ve Tek Tuşla Kopyala",
+            subtitle: "Silinmiş hesap tespiti, hızlı arama, liste kopyalama ve profil kısayolu",
+            type: "tools"
+          },
+          {
+            id: "05-easy-4-step-guide",
+            eyebrow: "YERLEŞİK 4 ADIMLI REHBER",
+            title: "1 Dakikada Hazır",
+            subtitle: "JSON veya HTML veri dosyasını nasıl indireceğini adım adım gösterir",
+            type: "guide"
+          }
+        ],
+        ui: {
+          notBack: "Geri Dönmeyen",
+          fans: "Hayranlar",
+          mutual: "Ortak",
+          pending: "Bekleyen",
+          copyList: "Listeyi Kopyala",
+          profileBtn: "Profil ↗",
+          deletedTag: "Silinmiş / Kapatılmış",
+          activeTag: "08 Ara tarihli kayıt",
+          dropTitle: "Veri ZIP Dosyanı Seç",
+          dropSub: "İndirdiğin .zip, .json veya .html dosyasını açmadan doğrudan seç.",
+          dropBtn: "Dosya Seç (.ZIP)",
+          trust: [
+            ["Sıfır Şifre", "Hesap girişi veya şifre asla talep edilmez"],
+            ["%100 Çevrimdışı İşleme", "Takipçi listelerin telefonundan dışarı çıkmaz"],
+            ["Reklamsız ve İzleyicisiz", "Harici sunucu, reklam veya veri toplama yok"]
+          ],
+          snapTitle: "Geçmiş Karşılaştırma",
+          snapSub: "18 Kas 2026  ↔  08 Ara 2026",
+          lostLabel: "Takipten Çıkan",
+          gainedLabel: "Yeni Gelen",
+          searchValue: "alex",
+          steps: [
+            ["Resmi Verini Talep Et", "Hesap merkezinden takipçi ve takip bilgilerini iste."],
+            ["JSON veya HTML Seç", "İstediğin tarih aralığıyla resmi .zip paketini indir."],
+            ["TrackLens ile Aç", "İnen .zip dosyasını ayıklamadan doğrudan seç."],
+            ["Sonucu Gör ve Kaydet", "Geri dönmeyenleri incele, kıyas için kayıt sakla."]
+          ]
+        }
       }
+    };
 
-      drawPill('🛡️ Ban Riski Yok', 80, 320);
-      drawPill('📱 Cihazda İşlenir', 255, 320);
-      drawPill('⏱️ Hızlı Analiz', 430, 320);
+    const DEMO_USERS = [
+      ["A", "alex.mercer_", false],
+      ["L", "studio.luna", false],
+      ["C", "creative_hub", true],
+      ["N", "nordic.frame", false],
+      ["J", "atlas.journal", false]
+    ];
 
-      // Right Icon (The chosen Unfollow Badge)
-      ctx.save();
-      ctx.translate(760, 250);
-      // Outer rounded rect
-      ctx.fillStyle = '#0f1422';
-      ctx.strokeStyle = '#2d3748';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.roundRect(-120, -120, 240, 240, 50);
-      ctx.fill();
-      ctx.stroke();
-
-      // Avatar
-      ctx.fillStyle = '#e2e8f0';
-      ctx.beginPath();
-      ctx.arc(-10, -30, 36, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(-10, 70, 62, Math.PI, 0, false);
-      ctx.fill();
-
-      // Badge minus
-      ctx.fillStyle = '#ff3366';
-      ctx.beginPath();
-      ctx.arc(65, 55, 40, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.roundRect(40, 50, 50, 10, 5);
-      ctx.fill();
-
-      ctx.restore();
-
-      document.getElementById('img_banner').src = c.toDataURL('image/png');
+    function iconSvg(size = 140) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 512 512" fill="none">
+        <circle cx="236" cy="190" r="72" fill="#F1F5F9"/>
+        <path d="M110 376C110 308 166 258 236 258C306 258 362 308 362 376H110Z" fill="#E2E8F0"/>
+        <circle cx="370" cy="350" r="74" fill="#FF2E63"/>
+        <rect x="325" y="340" width="90" height="20" rx="10" fill="#FFFFFF"/>
+      </svg>`;
     }
 
-    // 2. RENDER SCREENSHOT 1 (1080 x 1920)
-    function renderSS1() {
-      const c = document.getElementById('canvas_ss1');
-      const ctx = c.getContext('2d');
+    function renderBannerHTML(lang) {
+      const d = DATA[lang].banner;
+      return `
+        <div class="artboard banner">
+          <div class="glow-red" style="width:460px;height:460px;right:-80px;top:-80px;"></div>
+          <div class="glow-green" style="width:340px;height:340px;left:-100px;bottom:-120px;"></div>
+          <div class="banner-left">
+            <div class="badge-eyebrow">${d.badge}</div>
+            <div class="banner-title">${d.title}</div>
+            <div class="banner-sub">${d.subtitle}</div>
+            <div class="pill-row">${d.pills.map(p => `<div class="pill">${p}</div>`).join("")}</div>
+          </div>
+          <div class="banner-icon">${iconSvg(168)}</div>
+        </div>
+      `;
+    }
 
-      // Background
-      const bg = ctx.createLinearGradient(0, 0, 0, 1920);
-      bg.addColorStop(0, '#0f121d');
-      bg.addColorStop(1, '#07080d');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, 1080, 1920);
-
-      // Header Tagline
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#ff6b95';
-      ctx.font = 'bold 36px -apple-system, sans-serif';
-      ctx.fillText('KİMLERİN ÇIKTIĞINI BUL', 540, 180);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 58px -apple-system, sans-serif';
-      ctx.fillText('Seni Geri Takip Etmeyenler', 540, 260);
-
-      // Phone Card Mockup
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#141724';
-      ctx.strokeStyle = '#252b40';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.roundRect(80, 360, 920, 1420, 48);
-      ctx.fill();
-      ctx.stroke();
-
-      // Stat cards inside phone
-      function drawStat(label, num, color, x, y, w) {
-        ctx.fillStyle = '#1c2133';
-        ctx.strokeStyle = '#2e3650';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(x, y, w, 180, 24);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = color;
-        ctx.font = 'bold 56px -apple-system, sans-serif';
-        ctx.fillText(num, x + 30, y + 85);
-
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '500 24px -apple-system, sans-serif';
-        ctx.fillText(label, x + 30, y + 135);
+    function renderPhoneBody(lang, type) {
+      const d = DATA[lang];
+      const u = d.ui;
+      if (type === "dashboard") {
+        return `
+          <div class="stats-grid">
+            <div class="stat-box accent"><div class="stat-label">${u.notBack}</div><div class="stat-val red">42</div></div>
+            <div class="stat-box"><div class="stat-label">${u.mutual}</div><div class="stat-val">318</div></div>
+          </div>
+          <div class="tabs">
+            <div class="tab active">${u.notBack} (42)</div>
+            <div class="tab">${u.fans} (19)</div>
+            <div class="tab">${u.pending} (6)</div>
+          </div>
+          <div class="user-list">
+            ${DEMO_USERS.map(([init, name, del]) => `
+              <div class="user-row">
+                <div class="user-left">
+                  <div class="avatar">${init}</div>
+                  <div>
+                    <div class="uname">@${name}</div>
+                    <div class="umeta ${del ? "warn" : ""}">${del ? u.deletedTag : u.activeTag}</div>
+                  </div>
+                </div>
+                <div class="action-chip">${u.profileBtn}</div>
+              </div>
+            `).join("")}
+          </div>
+        `;
       }
+      if (type === "import") {
+        return `
+          <div class="dropzone">
+            <div class="drop-icon">📦</div>
+            <div class="drop-title">${u.dropTitle}</div>
+            <div class="drop-sub">${u.dropSub}</div>
+            <div class="primary-cta">${u.dropBtn}</div>
+          </div>
+          <div class="trust-stack">
+            ${u.trust.map(([t, s]) => `
+              <div class="trust-item">
+                <div class="trust-dot">✓</div>
+                <div class="trust-text"><strong>${t}</strong><span>${s}</span></div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+      if (type === "history") {
+        return `
+          <div class="stat-box" style="padding:28px;">
+            <div class="stat-label" style="font-size:24px;color:#f8fafc;">${u.snapTitle}</div>
+            <div style="font-size:22px;color:#94a3b8;">${u.snapSub}</div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-box accent"><div class="stat-label">${u.lostLabel}</div><div class="stat-val red">-7</div></div>
+            <div class="stat-box green"><div class="stat-label">${u.gainedLabel}</div><div class="stat-val green">+14</div></div>
+          </div>
+          <div class="user-list">
+            ${DEMO_USERS.slice(0, 4).map(([init, name], idx) => `
+              <div class="user-row">
+                <div class="user-left">
+                  <div class="avatar">${init}</div>
+                  <div>
+                    <div class="uname">@${name}</div>
+                    <div class="umeta ${idx < 2 ? "warn" : ""}" style="${idx >= 2 ? "color:#2ed573;font-weight:600;" : ""}">${idx < 2 ? u.lostLabel : u.gainedLabel}</div>
+                  </div>
+                </div>
+                <div class="action-chip">${u.profileBtn}</div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+      if (type === "tools") {
+        return `
+          <div class="search-bar">
+            <span>🔍 &nbsp;${u.searchValue}</span>
+            <span class="action-chip" style="background:#ff2e63;border-color:#ff2e63;color:#fff;">${u.copyList}</span>
+          </div>
+          <div class="user-list">
+            ${[
+              ["A", "alex.mercer_", true],
+              ["A", "alex.studio", false],
+              ["C", "creative_hub", true],
+              ["N", "nordic.frame", false],
+              ["D", "deneme_hesap", false]
+            ].map(([init, name, del]) => `
+              <div class="user-row">
+                <div class="user-left">
+                  <div class="avatar">${init}</div>
+                  <div>
+                    <div class="uname">@${name}</div>
+                    <div class="umeta ${del ? "warn" : ""}">${del ? u.deletedTag : u.activeTag}</div>
+                  </div>
+                </div>
+                <div class="action-chip">${u.profileBtn}</div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+      return `
+        <div class="trust-stack">
+          ${u.steps.map(([title, desc], i) => `
+            <div class="step-card">
+              <div class="step-num">${i + 1}</div>
+              <div class="step-body"><strong>${title}</strong><p>${desc}</p></div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
 
-      drawStat('Geri Takip Etmeyen', '155', '#ff4757', 120, 420, 410);
-      drawStat('Senin Takip Etmediğin', '38', '#f0f3f8', 550, 420, 410);
-      drawStat('Ortak Takipleşilen', '669', '#2ed573', 120, 630, 410);
-      drawStat('Takip Ettiklerin', '824', '#f0f3f8', 550, 630, 410);
+    function renderPhoneHTML(lang, scene) {
+      const d = DATA[lang];
+      return `
+        <div class="artboard phone">
+          <div class="glow-red" style="width:650px;height:650px;right:-180px;top:-140px;"></div>
+          <div class="glow-green" style="width:520px;height:520px;left:-160px;top:360px;"></div>
+          <div class="scene-header">
+            <div class="scene-eyebrow">${scene.eyebrow}</div>
+            <div class="scene-title">${scene.title}</div>
+            <div class="scene-sub">${scene.subtitle}</div>
+          </div>
+          <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <div class="app-bar">
+              <div class="app-brand">
+                <div style="width:52px;height:52px;border-radius:14px;background:#0e1321;border:2px solid #262f47;display:flex;align-items:center;justify-content:center;">${iconSvg(38)}</div>
+                <div class="app-brand-name">${d.brand}</div>
+              </div>
+              <div class="app-badge">${d.badgeOffline}</div>
+            </div>
+            ${renderPhoneBody(lang, scene.type)}
+          </div>
+        </div>
+      `;
+    }
 
-      // Section Title
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 36px -apple-system, sans-serif';
-      ctx.fillText('Geri Takip Etmeyenler Listesi (155)', 120, 890);
+    let currentLang = "en";
+    function renderGrid() {
+      const grid = document.getElementById("preview-grid");
+      const d = DATA[currentLang];
+      const bannerCard = `
+        <div class="card">
+          <div class="card-head"><strong>Feature Graphic (${currentLang.toUpperCase()})</strong><span>1024 × 500</span></div>
+          <div class="thumb-wrap banner" id="wrap-banner">${renderBannerHTML(currentLang)}</div>
+        </div>
+      `;
+      const sceneCards = d.scenes.map(s => `
+        <div class="card">
+          <div class="card-head"><strong>${s.id} (${currentLang.toUpperCase()})</strong><span>1080 × 1920</span></div>
+          <div class="thumb-wrap phone" id="wrap-${s.id}">${renderPhoneHTML(currentLang, s)}</div>
+        </div>
+      `).join("");
+      grid.innerHTML = bannerCard + sceneCards;
+      requestAnimationFrame(scaleThumbs);
+    }
 
-      // User List Rows
-      const demoUsers = ['akademiklink', 'mehmet.yilmaz_', 'ceren_kayaa', 'burak.demirr', 'gamze_ozcan', 'alpertunga_06'];
-      demoUsers.forEach((user, idx) => {
-        const y = 940 + (idx * 115);
-        ctx.fillStyle = '#191e2e';
-        ctx.beginPath();
-        ctx.roundRect(120, y, 840, 96, 20);
-        ctx.fill();
-
-        // Avatar
-        ctx.fillStyle = '#2b334a';
-        ctx.beginPath();
-        ctx.arc(175, y + 48, 30, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#ff8ca3';
-        ctx.font = 'bold 26px -apple-system, sans-serif';
-        ctx.fillText(user.charAt(0).toUpperCase(), 165, y + 58);
-
-        // Username
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '600 30px -apple-system, sans-serif';
-        ctx.fillText(user, 230, y + 58);
-
-        // Profile button
-        ctx.fillStyle = 'rgba(88, 166, 255, 0.15)';
-        ctx.strokeStyle = '#388bfd';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(790, y + 24, 145, 48, 12);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#58a6ff';
-        ctx.font = '600 22px -apple-system, sans-serif';
-        ctx.fillText('Profil ↗', 825, y + 56);
+    function scaleThumbs() {
+      document.querySelectorAll(".thumb-wrap").forEach(wrap => {
+        const board = wrap.querySelector(".artboard");
+        if (!board) return;
+        const w = board.classList.contains("banner") ? 1024 : 1080;
+        const scale = wrap.clientWidth / w;
+        board.style.transformOrigin = "top left";
+        board.style.transform = `scale(${scale})`;
       });
-
-      document.getElementById('img_ss1').src = c.toDataURL('image/png');
     }
 
-    // 3. RENDER SCREENSHOT 2 (1080 x 1920)
-    function renderSS2() {
-      const c = document.getElementById('canvas_ss2');
-      const ctx = c.getContext('2d');
+    function setLang(lang) {
+      currentLang = lang;
+      document.getElementById("btn-en").classList.toggle("active", lang === "en");
+      document.getElementById("btn-tr").classList.toggle("active", lang === "tr");
+      renderGrid();
+    }
 
-      const bg = ctx.createLinearGradient(0, 0, 0, 1920);
-      bg.addColorStop(0, '#0f121d');
-      bg.addColorStop(1, '#07080d');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, 1080, 1920);
+    window.addEventListener("resize", scaleThumbs);
 
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#00f2fe';
-      ctx.font = 'bold 36px -apple-system, sans-serif';
-      ctx.fillText('%100 GÜVENLİ VE ŞİFRESİZ', 540, 180);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 58px -apple-system, sans-serif';
-      ctx.fillText('Hesabınız Asla Riske Girmez', 540, 260);
-
-      // Phone Card Mockup
-      ctx.fillStyle = '#141724';
-      ctx.strokeStyle = '#252b40';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.roundRect(80, 360, 920, 1420, 48);
-      ctx.fill();
-      ctx.stroke();
-
-      // Hero Upload Box inside
-      ctx.fillStyle = '#1a1f30';
-      ctx.strokeStyle = '#313a57';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.roundRect(140, 460, 800, 520, 36);
-      ctx.fill();
-      ctx.stroke();
-
-      // Big Folder Icon
-      ctx.font = '100px -apple-system, sans-serif';
-      ctx.fillText('📦', 540, 620);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 44px -apple-system, sans-serif';
-      ctx.fillText('ZIP Dosyasını Doğrudan Yükle', 540, 710);
-
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '300 26px -apple-system, sans-serif';
-      ctx.fillText('Instagram verinizi açmanıza gerek yoktur,', 540, 770);
-      ctx.fillText('tüm analiz cihazınızda saniyeler içinde tamamlanır.', 540, 810);
-
-      // Button
-      const btnGrad = ctx.createLinearGradient(240, 850, 840, 850);
-      btnGrad.addColorStop(0, '#f09433');
-      btnGrad.addColorStop(0.5, '#dc2743');
-      btnGrad.addColorStop(1, '#bc1888');
-      ctx.fillStyle = btnGrad;
-      ctx.beginPath();
-      ctx.roundRect(240, 860, 600, 84, 24);
-      ctx.fill();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 32px -apple-system, sans-serif';
-      ctx.fillText('Dosya Seç (ZIP / HTML / JSON)', 540, 915);
-
-      // Feature bullet cards
-      function drawFeature(icon, title, desc, y) {
-        ctx.fillStyle = '#181d2c';
-        ctx.beginPath();
-        ctx.roundRect(140, y, 800, 170, 24);
-        ctx.fill();
-
-        ctx.font = '54px -apple-system, sans-serif';
-        ctx.fillText(icon, 210, y + 105);
-
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 32px -apple-system, sans-serif';
-        ctx.fillText(title, 270, y + 75);
-
-        ctx.fillStyle = '#8c93a8';
-        ctx.font = '400 24px -apple-system, sans-serif';
-        ctx.fillText(desc, 270, y + 120);
-        ctx.textAlign = 'center';
+    const params = new URLSearchParams(location.search);
+    if (params.has("export")) {
+      document.body.classList.add("export-mode");
+      const lang = params.get("lang") || "en";
+      const target = params.get("export");
+      const stage = document.getElementById("export-stage");
+      if (target === "banner") {
+        stage.innerHTML = renderBannerHTML(lang);
+      } else {
+        const scene = DATA[lang].scenes.find(s => s.id === target) || DATA[lang].scenes[0];
+        stage.innerHTML = renderPhoneHTML(lang, scene);
       }
-
-      drawFeature('🔒', 'Sıfır Şifre Gereksinimi', 'Instagram giriş bilgileriniz asla istenmez.', 1050);
-      drawFeature('📱', 'Tamamen Yerel İşleme', 'Hiçbir veri sunuculara veya dışarı aktarılmaz.', 1250);
-      drawFeature('🛡️', 'Sıfır Ban & Kilit Riski', 'Hesabınız resmi veriyle %100 güvende kalır.', 1450);
-
-      document.getElementById('img_ss2').src = c.toDataURL('image/png');
-    }
-
-    renderBanner();
-    renderSS1();
-    renderSS2();
-
-    function downloadImage(canvasId, fileName) {
-      const c = document.getElementById(canvasId);
-      const a = document.createElement('a');
-      a.download = fileName;
-      a.href = c.toDataURL('image/png');
-      a.click();
+    } else {
+      renderGrid();
     }
   </script>
 </body>
