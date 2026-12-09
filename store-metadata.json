@@ -1,0 +1,140 @@
+{
+  "version": "1.4",
+  "primaryLocale": "en-US",
+  "apple": {
+    "en-US": {
+      "name": "TrackLens: Unfollow Tracker",
+      "subtitle": "Safe No-Login Follower Audit",
+      "promotionalText": "Find who doesn't follow you back with zero login and zero ban risk. Import your official data export ZIP, compare snapshots over time & keep 100% of data on your device.",
+      "keywords": "unfollowers,following,fans,mutual,pending,export,zip,json,offline,privacy,passwordless,analyzer",
+      "description": "See who doesn't follow you back without ever risking your account. TrackLens analyzes your official Instagram data export (.zip, .json, or .html) 100% locally on your device—with zero password, zero login, and zero external servers.\n\nUnlike risky login-based trackers that can trigger account locks or bans, TrackLens never asks for your credentials. Simply request your official export file, open it in TrackLens, and get clear follower insights in seconds.\n\n🔒 ZERO PASSWORD • ZERO BAN RISK\n• No account sign-in, no API scraping, and no password required.\n• 100% offline, on-device processing—your follower lists never leave your phone.\n• Zero ads, zero tracking SDKs, and zero data collection.\n\n📊 CLEAR FOLLOWER & UNFOLLOW INSIGHTS\n• Not Following Back: Instantly spot accounts you follow who don't follow you back.\n• Fans: Discover followers you haven't followed back yet.\n• Mutual Followers: View everyone who follows you back.\n• Pending Follow Requests: Automatically shown when included in your export.\n• Deleted / Deactivated Account Detection: Quickly identify inactive or removed accounts.\n\n📦 DIRECT ZIP, JSON & HTML IMPORT\n• Select your downloaded .zip archive directly—no need to unzip files manually.\n• Also supports individual or multi-part followers and following files (.json or .html) with drag-and-drop.\n\n📅 HISTORY SNAPSHOTS & UNFOLLOWER COMPARISON\n• Save dated snapshots locally on your device.\n• When you import a newer export later, compare it against any saved snapshot to see who unfollowed you and who newly followed you between the two dates.\n• Delete your local snapshots or clear loaded data anytime with one tap.\n\n⚡ SMART TOOLS & BUILT-IN GUIDE\n• Instant username search across every category.\n• One-tap Copy List to clipboard and quick Profile shortcuts.\n• Step-by-step 4-step in-app guide showing how to request your official export in JSON or HTML format.\n• Bilingual interface: English default with full Turkish support.\n\n⚖️ LEGAL DISCLAIMER\nTrackLens is an independent utility tool and is not affiliated with, endorsed, sponsored, or certified by Meta Platforms, Inc. or Instagram. All trademarks belong to their respective owners.",
+      "whatsNew": "What's New in TrackLens 1.4:\n• Global English Default: Automatic device language detection with instant English & Turkish switching.\n• Smarter Export Parser: Improved support for ZIP, multi-part JSON, and HTML data exports.\n• Refreshed App Icon & Stability: Cleaner visual identity, privacy polish, and mobile UX improvements."
+    },
+    "tr": {
+      "name": "TrackLens: Takipçi Analizi",
+      "subtitle": "Şifresiz Unfollow & Takip",
+      "promotionalText": "Şifre vermeden, ban riski olmadan seni geri takip etmeyenleri bul. Resmi veri ZIP dosyanı yükle, geçmiş kayıtlarla karşılaştır; tüm verilerin %100 cihazında kalsın.",
+      "keywords": "takipten,çıkanlar,geri,hayran,ortak,liste,zip,json,çevrimdışı,güvenli,gizlilik,geçmiş,rapor,istek",
+      "description": "Hesabını riske atmadan seni geri takip etmeyenleri hemen gör. TrackLens, resmi Instagram veri dışa aktarım dosyanı (.zip, .json veya .html) hiçbir şifre istemeden ve harici sunucuya göndermeden %100 cihazının yerel belleğinde analiz eder.\n\nŞifre isteyen ve hesap kilidi ya da ban riski doğuran araçların aksine TrackLens giriş bilgilerini asla talep etmez. Resmi veri dosyanı indirip uygulamaya seçmen yeterlidir.\n\n🔒 SIFIR ŞİFRE • SIFIR BAN RİSKİ\n• Giriş yapman gerekmez; kullanıcı adı ve şifren asla istenmez.\n• %100 çevrimdışı, cihaz içi yerel işleme—listelerin telefonundan dışarı çıkmaz.\n• Reklam yok, izleyici SDK yok, veri toplama yok.\n\n📊 NET TAKİPÇİ VE UNFOLLOW ANALİZİ\n• Geri Takip Etmeyenler: Takip ettiğin halde seni geri takip etmeyen hesapları anında gör.\n• Hayranlar: Seni takip eden ama senin henüz takip etmediğin kişileri keşfet.\n• Ortak Takipleşilenler: Karşılıklı takipleştiğin tüm hesapları listele.\n• Bekleyen İstekler: Dışa aktarım dosyanda varsa otomatik olarak ayrı sekmede gösterilir.\n• Silinmiş / Kapatılmış Hesap Tespiti: Pasif veya silinmiş hesapları kolayca fark et.\n\n📦 ZIP, JSON VE HTML DOĞRUDAN YÜKLEME\n• İndirdiğin .zip paketini açmana gerek kalmadan doğrudan seç.\n• Tekli veya çok parçalı followers/following (.json ve .html) dosyalarını da sürükle-bırak ile destekler.\n\n📅 GEÇMİŞ KAYITLAR VE KARŞILAŞTIRMA\n• Bugünkü analizini tarihli anlık kayıt (Snapshot) olarak cihazına kaydet.\n• Daha sonra yeni bir veri dosyası yüklediğinde eski kayıtla karşılaştır; iki tarih arasında kimlerin takipten çıktığını ve kimlerin yeni geldiğini anında öğren.\n• Kayıtlarını istediğin an tek dokunuşla temizle.\n\n⚡ PRATİK ARAÇLAR VE 4 ADIMLI REHBER\n• Tüm kategorilerde anlık kullanıcı adı arama.\n• Tek dokunuşla listeyi panoya kopyalama ve profil kısayolu.\n• JSON veya HTML formatında veri indirmeyi adım adım anlatan yerleşik 4 adımlı rehber.\n• Çift dilli arayüz: İngilizce (varsayılan) ve tam Türkçe desteği.\n\n⚖️ YASAL UYARI\nTrackLens bağımsız bir yardımcı araçtır. Meta Platforms, Inc. veya Instagram ile hiçbir resmi bağı, ortaklığı, yetkilendirmesi veya sponsorluğu bulunmamaktadır. Tüm ticari markalar ilgili sahiplerine aittir.",
+      "whatsNew": "TrackLens 1.4 Yenilikleri:\n• Global İngilizce Varsayılan & Tam Türkçe: Cihaz dilini otomatik algılama ve tek dokunuşla dil geçişi.\n• Güçlendirilmiş Dosya Çözümleyici: ZIP, çok parçalı JSON ve HTML veri dosyaları için daha kararlı analiz.\n• Yenilenen Uygulama İkonu: Güncellenmiş görsel kimlik, gizlilik ve mobil arayüz iyileştirmeleri."
+    }
+  },
+  "googlePlay": {
+    "en-US": {
+      "title": "TrackLens: Unfollow Tracker",
+      "shortDescription": "Find unfollowers safely—no login, 100% offline on-device ZIP data analysis.",
+      "fullDescription": "See who doesn't follow you back without ever risking your account. TrackLens analyzes your official Instagram data export (.zip, .json, or .html) 100% locally on your device—with zero password, zero login, and zero external servers.\n\nUnlike risky login-based trackers that can trigger account locks or bans, TrackLens never asks for your credentials. Simply request your official export file, open it in TrackLens, and get clear follower insights in seconds.\n\n🔒 ZERO PASSWORD • ZERO BAN RISK\n• No account sign-in, no API scraping, and no password required.\n• 100% offline, on-device processing—your follower lists never leave your phone.\n• Zero ads, zero tracking SDKs, and zero data collection.\n\n📊 CLEAR FOLLOWER & UNFOLLOW INSIGHTS\n• Not Following Back: Instantly spot accounts you follow who don't follow you back.\n• Fans: Discover followers you haven't followed back yet.\n• Mutual Followers: View everyone who follows you back.\n• Pending Follow Requests: Automatically shown when included in your export.\n• Deleted / Deactivated Account Detection: Quickly identify inactive or removed accounts.\n\n📦 DIRECT ZIP, JSON & HTML IMPORT\n• Select your downloaded .zip archive directly—no need to unzip files manually.\n• Also supports individual or multi-part followers and following files (.json or .html).\n\n📅 HISTORY SNAPSHOTS & UNFOLLOWER COMPARISON\n• Save dated snapshots locally on your device.\n• When you import a newer export later, compare it against any saved snapshot to see who unfollowed you and who newly followed you between the two dates.\n• Delete your local snapshots or clear loaded data anytime with one tap.\n\n⚡ SMART TOOLS & BUILT-IN GUIDE\n• Instant username search across every category.\n• One-tap Copy List to clipboard and quick Profile shortcuts.\n• Step-by-step 4-step in-app guide showing how to request your official export in JSON or HTML format.\n• Bilingual interface: English default with full Turkish support.\n\n⚖️ LEGAL DISCLAIMER\nTrackLens is an independent utility tool and is not affiliated with, endorsed, sponsored, or certified by Meta Platforms, Inc. or Instagram. All trademarks belong to their respective owners.",
+      "releaseNotes": "What's New in TrackLens 1.4:\n• Global English Default: Automatic device language detection with instant English & Turkish switching.\n• Smarter Export Parser: Improved support for ZIP, multi-part JSON, and HTML data exports.\n• Refreshed App Icon & Stability: Cleaner visual identity, privacy polish, and mobile UX improvements."
+    },
+    "tr-TR": {
+      "title": "TrackLens: Takipçi Analizi",
+      "shortDescription": "Şifre istemeden, %100 cihaz içi ZIP analiziyle geri takip etmeyenleri bul.",
+      "fullDescription": "Hesabını riske atmadan seni geri takip etmeyenleri hemen gör. TrackLens, resmi Instagram veri dışa aktarım dosyanı (.zip, .json veya .html) hiçbir şifre istemeden ve harici sunucuya göndermeden %100 cihazının yerel belleğinde analiz eder.\n\nŞifre isteyen ve hesap kilidi ya da ban riski doğuran araçların aksine TrackLens giriş bilgilerini asla talep etmez. Resmi veri dosyanı indirip uygulamaya seçmen yeterlidir.\n\n🔒 SIFIR ŞİFRE • SIFIR BAN RİSKİ\n• Giriş yapman gerekmez; kullanıcı adı ve şifren asla istenmez.\n• %100 çevrimdışı, cihaz içi yerel işleme—listelerin telefonundan dışarı çıkmaz.\n• Reklam yok, izleyici SDK yok, veri toplama yok.\n\n📊 NET TAKİPÇİ VE UNFOLLOW ANALİZİ\n• Geri Takip Etmeyenler: Takip ettiğin halde seni geri takip etmeyen hesapları anında gör.\n• Hayranlar: Seni takip eden ama senin henüz takip etmediğin kişileri keşfet.\n• Ortak Takipleşilenler: Karşılıklı takipleştiğin tüm hesapları listele.\n• Bekleyen İstekler: Dışa aktarım dosyanda varsa otomatik olarak ayrı sekmede gösterilir.\n• Silinmiş / Kapatılmış Hesap Tespiti: Pasif veya silinmiş hesapları kolayca fark et.\n\n📦 ZIP, JSON VE HTML DOĞRUDAN YÜKLEME\n• İndirdiğin .zip paketini açmana gerek kalmadan doğrudan seç.\n• Tekli veya çok parçalı followers/following (.json ve .html) dosyalarını da destekler.\n\n📅 GEÇMİŞ KAYITLAR VE KARŞILAŞTIRMA\n• Bugünkü analizini tarihli anlık kayıt (Snapshot) olarak cihazına kaydet.\n• Daha sonra yeni bir veri dosyası yüklediğinde eski kayıtla karşılaştır; iki tarih arasında kimlerin takipten çıktığını ve kimlerin yeni geldiğini anında öğren.\n• Kayıtlarını istediğin an tek dokunuşla temizle.\n\n⚡ PRATİK ARAÇLAR VE 4 ADIMLI REHBER\n• Tüm kategorilerde anlık kullanıcı adı arama.\n• Tek dokunuşla listeyi panoya kopyalama ve profil kısayolu.\n• JSON veya HTML formatında veri indirmeyi adım adım anlatan yerleşik 4 adımlı rehber.\n• Çift dilli arayüz: İngilizce (varsayılan) ve tam Türkçe desteği.\n\n⚖️ YASAL UYARI\nTrackLens bağımsız bir yardımcı araçtır. Meta Platforms, Inc. veya Instagram ile hiçbir resmi bağı, ortaklığı, yetkilendirmesi veya sponsorluğu bulunmamaktadır. Tüm ticari markalar ilgili sahiplerine aittir.",
+      "releaseNotes": "TrackLens 1.4 Yenilikleri:\n• Global İngilizce Varsayılan & Tam Türkçe: Cihaz dilini otomatik algılama ve tek dokunuşla dil geçişi.\n• Güçlendirilmiş Dosya Çözümleyici: ZIP, çok parçalı JSON ve HTML veri dosyaları için daha kararlı analiz.\n• Yenilenen Uygulama İkonu: Güncellenmiş görsel kimlik, gizlilik ve mobil arayüz iyileştirmeleri."
+    }
+  },
+  "huawei": {
+    "en-US": {
+      "appName": "TrackLens: Unfollow Tracker",
+      "briefInfo": "Find unfollowers safely—no login, 100% offline on-device ZIP data analysis.",
+      "appDesc": "See who doesn't follow you back without ever risking your account. TrackLens analyzes your official Instagram data export (.zip, .json, or .html) 100% locally on your device—with zero password, zero login, and zero GMS or cloud server dependency.\n\nUnlike risky login-based trackers that can trigger account locks or bans, TrackLens never asks for your credentials. Simply request your official export file, open it in TrackLens, and get clear follower insights in seconds.\n\n🔒 ZERO PASSWORD • ZERO BAN RISK\n• No account sign-in, no API scraping, and no password required.\n• 100% offline, on-device processing—your follower lists never leave your phone.\n• Zero ads, zero tracking SDKs, and zero data collection.\n\n📊 CLEAR FOLLOWER & UNFOLLOW INSIGHTS\n• Not Following Back: Instantly spot accounts you follow who don't follow you back.\n• Fans: Discover followers you haven't followed back yet.\n• Mutual Followers: View everyone who follows you back.\n• Pending Follow Requests: Automatically shown when included in your export.\n• Deleted / Deactivated Account Detection: Quickly identify inactive or removed accounts.\n\n📦 DIRECT ZIP, JSON & HTML IMPORT\n• Select your downloaded .zip archive directly—no need to unzip files manually.\n• Also supports individual or multi-part followers and following files (.json or .html).\n\n📅 HISTORY SNAPSHOTS & UNFOLLOWER COMPARISON\n• Save dated snapshots locally on your device.\n• Compare any new export against a saved snapshot to track lost and new followers between dates.\n\n⚡ SMART TOOLS & BUILT-IN GUIDE\n• Instant username search, one-tap Copy List, quick Profile shortcuts, and a 4-step export guide.\n• Bilingual interface: English default with full Turkish support.\n\n⚖️ LEGAL DISCLAIMER\nTrackLens is an independent utility tool and is not affiliated with, endorsed, sponsored, or certified by Meta Platforms, Inc. or Instagram. All trademarks belong to their respective owners.",
+      "newFeatures": "What's New in TrackLens 1.4:\n• Global English Default: Automatic device language detection with instant English & Turkish switching.\n• Smarter Export Parser: Improved support for ZIP, multi-part JSON, and HTML data exports.\n• Refreshed App Icon & Stability: Cleaner visual identity, privacy polish, and mobile UX improvements."
+    },
+    "tr-TR": {
+      "appName": "TrackLens: Takipçi Analizi",
+      "briefInfo": "Şifre istemeden, %100 cihaz içi ZIP analiziyle geri takip etmeyenleri bul.",
+      "appDesc": "Hesabını riske atmadan seni geri takip etmeyenleri hemen gör. TrackLens, resmi Instagram veri dışa aktarım dosyanı (.zip, .json veya .html) hiçbir şifre istemeden ve GMS veya harici sunucu bağımlılığı olmadan %100 cihazının yerel belleğinde analiz eder.\n\nŞifre isteyen ve hesap kilidi ya da ban riski doğuran araçların aksine TrackLens giriş bilgilerini asla talep etmez. Resmi veri dosyanı indirip uygulamaya seçmen yeterlidir.\n\n🔒 SIFIR ŞİFRE • SIFIR BAN RİSKİ\n• Giriş yapman gerekmez; kullanıcı adı ve şifren asla istenmez.\n• %100 çevrimdışı, cihaz içi yerel işleme—listelerin telefonundan dışarı çıkmaz.\n• Reklam yok, izleyici SDK yok, veri toplama yok.\n\n📊 NET TAKİPÇİ VE UNFOLLOW ANALİZİ\n• Geri Takip Etmeyenler: Takip ettiğin halde seni geri takip etmeyen hesapları anında gör.\n• Hayranlar: Seni takip eden ama senin henüz takip etmediğin kişileri keşfet.\n• Ortak Takipleşilenler: Karşılıklı takipleştiğin tüm hesapları listele.\n• Bekleyen İstekler: Dışa aktarım dosyanda varsa otomatik olarak ayrı sekmede gösterilir.\n• Silinmiş / Kapatılmış Hesap Tespiti: Pasif veya silinmiş hesapları kolayca fark et.\n\n📦 ZIP, JSON VE HTML DOĞRUDAN YÜKLEME\n• İndirdiğin .zip paketini açmana gerek kalmadan doğrudan seç.\n• Tekli veya çok parçalı followers/following (.json ve .html) dosyalarını da destekler.\n\n📅 GEÇMİŞ KAYITLAR VE KARŞILAŞTIRMA\n• Bugünkü analizini tarihli anlık kayıt (Snapshot) olarak cihazına kaydet.\n• Yeni bir dosya yüklediğinde eski kayıtla karşılaştır; iki tarih arasında kimlerin takipten çıktığını ve kimlerin yeni geldiğini anında öğren.\n\n⚡ PRATİK ARAÇLAR VE 4 ADIMLI REHBER\n• Anlık kullanıcı adı arama, tek dokunuşla listeyi kopyalama, profil kısayolu ve yerleşik 4 adımlı rehber.\n• Çift dilli arayüz: İngilizce (varsayılan) ve tam Türkçe desteği.\n\n⚖️ YASAL UYARI\nTrackLens bağımsız bir yardımcı araçtır. Meta Platforms, Inc. veya Instagram ile hiçbir resmi bağı, ortaklığı, yetkilendirmesi veya sponsorluğu bulunmamaktadır. Tüm ticari markalar ilgili sahiplerine aittir.",
+      "newFeatures": "TrackLens 1.4 Yenilikleri:\n• Global İngilizce Varsayılan & Tam Türkçe: Cihaz dilini otomatik algılama ve tek dokunuşla dil geçişi.\n• Güçlendirilmiş Dosya Çözümleyici: ZIP, çok parçalı JSON ve HTML veri dosyaları için daha kararlı analiz.\n• Yenilenen Uygulama İkonu: Güncellenmiş görsel kimlik, gizlilik ve mobil arayüz iyileştirmeleri."
+    }
+  },
+  "screenshots": {
+    "en-US": {
+      "featureGraphic": {
+        "badge": "100% ON-DEVICE • ZERO LOGIN",
+        "title": "TrackLens: Unfollow Tracker",
+        "subtitle": "Safe Follower Audit • Direct ZIP Analysis • Snapshot Compare"
+      },
+      "scenes": [
+        {
+          "id": "01-not-following-back",
+          "eyebrow": "INSTANT FOLLOWER AUDIT",
+          "title": "See Who Doesn't Follow You Back",
+          "subtitle": "Clean dashboard for unfollowers, fans, mutuals, and pending requests"
+        },
+        {
+          "id": "02-zero-password-import",
+          "eyebrow": "100% SAFE • ZERO PASSWORD",
+          "title": "Your Account Never Leaves Your Hands",
+          "subtitle": "Import your official export ZIP directly—processed 100% offline on-device"
+        },
+        {
+          "id": "03-history-compare",
+          "eyebrow": "TIMELINE SNAPSHOTS",
+          "title": "Compare Dates, Spot Every Change",
+          "subtitle": "Save local snapshots and see lost or new followers between exports"
+        },
+        {
+          "id": "04-smart-filters-tools",
+          "eyebrow": "SEARCH & ONE-TAP TOOLS",
+          "title": "Filter, Search & Copy in Seconds",
+          "subtitle": "Spot deleted accounts, search usernames, copy lists & jump to profiles"
+        },
+        {
+          "id": "05-easy-4-step-guide",
+          "eyebrow": "BUILT-IN 4-STEP GUIDE",
+          "title": "Ready in 60 Seconds",
+          "subtitle": "Clear step-by-step instructions for both JSON and HTML export files"
+        }
+      ]
+    },
+    "tr-TR": {
+      "featureGraphic": {
+        "badge": "%100 CİHAZ İÇİ • SIFIR ŞİFRE",
+        "title": "TrackLens: Takipçi Analizi",
+        "subtitle": "Güvenli Analiz • Doğrudan ZIP Yükleme • Geçmiş Karşılaştırma"
+      },
+      "scenes": [
+        {
+          "id": "01-not-following-back",
+          "eyebrow": "ANINDA TAKİPÇİ ANALİZİ",
+          "title": "Seni Geri Takip Etmeyenleri Gör",
+          "subtitle": "Geri dönmeyenler, hayranlar, ortaklar ve bekleyen istekler tek ekranda"
+        },
+        {
+          "id": "02-zero-password-import",
+          "eyebrow": "%100 GÜVENLİ • SIFIR ŞİFRE",
+          "title": "Hesabın Asla Riske Girmez",
+          "subtitle": "Resmi veri ZIP dosyanı doğrudan yükle; tüm analiz cihazında çevrimdışı yapılır"
+        },
+        {
+          "id": "03-history-compare",
+          "eyebrow": "GEÇMİŞ KAYIT & KIYASLAMA",
+          "title": "İki Tarih Arasındaki Farkı Bul",
+          "subtitle": "Anlık kayıtlarını sakla, yeni dosyayla karşılaştırıp çıkanları anında gör"
+        },
+        {
+          "id": "04-smart-filters-tools",
+          "eyebrow": "ARAMA & HIZLI ARAÇLAR",
+          "title": "Filtrele, Ara ve Tek Tuşla Kopyala",
+          "subtitle": "Silinmiş hesap tespiti, hızlı arama, liste kopyalama ve profil kısayolu"
+        },
+        {
+          "id": "05-easy-4-step-guide",
+          "eyebrow": "YERLEŞİK 4 ADIMLI REHBER",
+          "title": "1 Dakikada Hazır",
+          "subtitle": "JSON veya HTML veri dosyasını nasıl indireceğini adım adım gösterir"
+        }
+      ]
+    }
+  },
+  "hq": {
+    "ad": "TrackLens",
+    "ad_en": "TrackLens",
+    "aciklama": "Resmi veri dışa aktarım dosyasıyla seni geri takip etmeyenleri bulur. Şifre gerektirmez, tamamen çevrimdışı cihaz içi çalışır, hiçbir veri toplamaz.",
+    "aciklama_en": "Find who doesn't follow you back using your official data export. No password required, works 100% offline on-device, collects zero data.",
+    "durum": "Kapalı Beta",
+    "durum_en": "Closed Beta",
+    "durum_yayin": "Yayında",
+    "durum_yayin_en": "Live"
+  }
+}

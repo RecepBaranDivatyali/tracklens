@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>TrackLens - 10 Farklı Logo Tasarımı (Google Play 512x512)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0b0d14; color: #f0f3f8; padding: 30px 20px 80px; }
+    .header { text-align: center; max-width: 800px; margin: 0 auto 36px; }
+    .badge { display: inline-block; padding: 6px 14px; border-radius: 20px; background: rgba(225, 48, 108, 0.15); border: 1px solid rgba(225, 48, 108, 0.4); color: #ff6b95; font-size: 12px; font-weight: 700; margin-bottom: 12px; }
+    h1 { font-size: 28px; margin-bottom: 10px; }
+    p { color: #8c93a8; font-size: 14px; line-height: 1.6; }
+    
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; max-width: 1200px; margin: 0 auto; }
+    .card { background: #131722; border: 1px solid #232838; border-radius: 18px; padding: 22px; text-align: center; transition: transform 0.2s, border-color 0.2s; position: relative; }
+    .card:hover { transform: translateY(-4px); border-color: #e1306c; }
+    
+    .preview-box { width: 180px; height: 180px; margin: 0 auto 16px; border-radius: 36px; overflow: hidden; box-shadow: 0 12px 28px rgba(0,0,0,0.45); }
+    .preview-box svg { width: 100%; height: 100%; display: block; }
+
+    .tag { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #ff6b95; font-weight: 700; margin-bottom: 6px; }
+    h3 { font-size: 18px; margin-bottom: 8px; }
+    .desc { font-size: 12px; color: #8c93a8; margin-bottom: 16px; min-height: 36px; }
+
+    .btn-download {
+      background: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      transition: opacity 0.2s;
+    }
+    .btn-download:hover { opacity: 0.9; }
+
+    .canvas-hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="badge">GOOGLE PLAY UYUMLU (512x512 PNG)</div>
+    <h1>TrackLens İçin 10 Farklı Logo Tasarımı</h1>
+    <p>Yapay zeka gibi yapay ve karmaşık durmayan; gerçek, profesyonel mağaza standartlarında, sade ve ikonik 10 farklı konsept. Beğendiğin logonun altındaki butona basarak doğrudan <strong>512x512 PNG</strong> olarak indirebilir ve Google Play Console'a yükleyebilirsin.</p>
+  </div>
+
+  <div class="grid" id="logoGrid"></div>
+
+  <canvas id="exportCanvas" width="512" height="512" class="canvas-hidden"></canvas>
+
+  <script>
+    const logos = [
+      {
+        id: 1,
+        tag: "Konsept 1 • Klasik & Doğrudan",
+        title: "The Unfollow Badge",
+        desc: "Gece mavisi zeminde minimalist kullanıcı profili ve dikkat çekici neon-kırmızı eksi (-) bildirim rozeti. Mağazada amacı ilk saniyede anlatır.",
+        svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g1_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f1422"/><stop offset="100%" stop-color="#07090f"/></linearGradient>
+            <linearGradient id="g1_user" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient>
+            <linearGradient id="g1_badge" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff3366"/><stop offset="100%" stop-color="#cc0044"/></linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="110" fill="url(#g1_bg)"/>
+          <circle cx="236" cy="190" r="72" fill="url(#g1_user)"/>
+          <path d="M110 376c0-68 56-118 126-118s126 50 126 118" fill="url(#g1_user)"/>
+          <circle cx="370" cy="350" r="74" fill="url(#g1_badge)" filter="drop-shadow(0 8px 20px rgba(255,51,102,0.45))"/>
+          <rect x="325" y="340" width="90" height="20" rx="10" fill="#ffffff"/>
+        </svg>`
+      },
+      {
+        id: 2,
+        tag: "Konsept 2 • Modern & Gizemli",
+        title: "Ghost Dissolve (Kayıp Takipçi)",
+        desc: "Kullanıcı profilinin sağ yarısı takipten çıkmayı simgeleyen kesik kesik şeffaf noktalara dönüşür. Çok şık ve sembolik.",
+        svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g2_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#141124"/><stop offset="100%" stop-color="#090611"/></linearGradient>
+            <linearGradient id="g2_neon" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff007a"/><stop offset="100%" stop-color="#7928ca"/></linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="110" fill="url(#g2_bg)"/>
+          <!-- Solid left half -->
+          <path d="M256 120a70 70 0 0 0 0 140V120z" fill="url(#g2_neon)"/>
+          <path d="M256 270c-66 0-120 48-120 114h120V270z" fill="url(#g2_neon)"/>
+          <!-- Dotted right half (dissolving) -->
+          <circle cx="295" cy="140" r="14" fill="#ffffff" opacity="0.8"/>
+          <circle cx="320" cy="180" r="11" fill="#ffffff" opacity="0.6"/>
+          <circle cx="295" cy="225" r="9" fill="#ffffff" opacity="0.4"/>
+          <circle cx="295" cy="295" r="13" fill="#ffffff" opacity="0.7"/>
+          <circle cx="340" cy="325" r="11" fill="#ffffff" opacity="0.5"/>
+          <circle cx="370" cy="370" r="9" fill="#ffffff" opacity="0.3"/>
+          <circle cx="310" cy="365" r="10" fill="#ffffff" opacity="0.4"/>
+        </svg>`
+      },
+      {
+        id: 3,
+        tag: "Konsept 3 • İsimle Uyumlu",
+        title: "The Aperture Lens",
+        desc: "TrackLens adına özel kamera lens diyaframı. Sunset gradyanında 6 geometrik bıçak, profesyonel analiz aracı kimliği.",
+        svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g3_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#12131a"/><stop offset="100%" stop-color="#08090d"/></linearGradient>
+            <linearGradient id="g3_lens" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f09433"/><stop offset="30%" stop-color="#e6683c"/><stop offset="60%" stop-color="#dc2743"/><stop offset="100%" stop-color="#bc1888"/></linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="110" fill="url(#g3_bg)"/>
+          <circle cx="256" cy="256" r="180" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8"/>
+          <!-- Shutter blades -->
+          <g fill="url(#g3_lens)" transform="translate(256, 256) scale(0.9) translate(-256, -256)">
+            <path d="M256 110l60 90h-90z" opacity="0.95"/>
+            <path d="M382 183l-30 104-78-45z" opacity="0.9"/>
+            <path d="M382 329l-90-60v90z" opacity="0.85"/>
+            <path d="M256 402l-60-90h90z" opacity="0.95"/>
+            <path d="M130 329l30-104 78 45z" opacity="0.9"/>
+            <path d="M130 183l90 60v-90z" opacity="0.85"/>
+            <circle cx="256" cy="256" r="38" fill="#12131a"/>
+          </g>
+        </svg>`
+      },
+      {
+        id: 4,
+        tag: "Konsept 4 • Radar & Tarama",
+        title: "Sonar Pulse (Takip Radarı)",
+        desc: "Kullanıcıları tespit eden derin koyu uzay mavisi radar dalgaları ve hedefe kilitlenen renkli lens noktası.",
+        svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g4_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0a0f1d"/><stop offset="100%" stop-color="#04060c"/></linearGradient>
+            <linearGradient id="g4_radar" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00f2fe"/><stop offset="100%" stop-color="#4facfe"/></linearGradient>
+            <linearGradient id="g4_pink" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff0844"/><stop offset="100%" stop-color="#ffb199"/></linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="110" fill="url(#g4_bg)"/>
+          <circle cx="256" cy="256" r="170" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="4"/>
+          <circle cx="256" cy="256" r="120" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="4"/>
+          <circle cx="256" cy="256" r="70" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="4"/>
+          <!-- Radar beam cone -->
+          <path d="M256 256 L376 136 A170 170 0 0 0 256 86 Z" fill="url(#g4_radar)" opacity="0.25"/>
+          <line x1="256" y1="256" x2="376" y2="136" stroke="#00f2fe" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="340" cy="180" r="14" fill="url(#g4_pink)" filter="drop-shadow(0 0 12px #ff0844)"/>
+          <circle cx="256" cy="256" r="12" fill="#ffffff"/>
+        </svg>`
+      },
+      {
+        id: 5,
+        tag: "Konsept 5 • Tipografik & İkonik",
+        title: "TL Monogram Viewfinder",
+        desc: "İç içe geçmiş 'T' ve 'L' harfleri bir arama vizörünü ve lens çerçevesini oluşturur. Büyük teknoloji markası hissiyatı.",
+        svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g5_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#161824"/><stop offset="100%" stop-color="#0a0b10"/></linearGradient>
+            <linearGradient id="g5_grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fa709a"/><stop offset="100%" stop-color="#fee140"/></linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="110" fill="url(#g5_bg)"/>
+          <path d="M140 160h232v44H280v188h-48V204H140z" fill="url(#g5_grad)"/>
+          <!-- L shaped corner overlay -->
+          <path d="M372 260v132H240" fill="none" stroke="#ffffff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="372" cy="230" r="12" fill="#fa709a"/>
+        </svg>`
+      },
+      {
+        id: 6,
+        tag: "Konsept 6 • Güvenlik & Gizlilik",
+        title: "Privacy Shield (Sıfır Şifre)",
+        desc: "Uygulamanın en güçlü yanını öne çıkarır: Şifre istemeyen, veriyi dışarı sızdırmayan güvenli kalkan ve merkez lens.",
+        svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g6_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0c101c"/><stop offset="100%" stop-color="#05070d"/></linearGradient>
+            <linearGradient id="g6_shield" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2c344e"/><stop offset="100%" stop-color="#161b2b"/></linearGradient>
+            <linearGradient id="g6_core" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff416c"/><stop offset="100%" stop-color="#ff4b2b"/></linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="110" fill="url(#g6_bg)"/>
+          <!-- Shield path -->
+          <path d="M256 100l120 45v115c0 85-50 145-120 172-70-27-120-87-120-172V145z" fill="url(#g6_shield)" stroke="rgba(255,255,255,0.1)" stroke-width="4"/>
+          <!-- Center lens iris -->
+          <circle cx="256" cy="240" r="54" fill="url(#g6_core)" filter="drop-shadow(0 8px 24px rgba(255,65,108,0.4))"/>
+          <circle cx="256" cy="240" r="24" fill="#0c101c"/>
+          <circle cx="266" cy="230" r="8" fill="#ffffff" opacity="0.8"/>
+        </svg>`
+      },
+      {
+        id: 7,
+        tag: "Konsept 7 • Odak & Takip",
+        title: "Focus Reticle (Hedef Lens)",
+        desc: "Minimalist kamera odak köşebentleri ve merkezde analiz edilen takipçi silueti. Son derece sade ve modern.",
+        svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g7_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#12131c"/><stop offset="100%" stop-color="#090a0f"/></linearGradient>
+            <linearGradient id="g7_accent" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f857a6"/><stop offset="100%" stop-color="#ff5858"/></linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="110" fill="url(#g7_bg)"/>
+          <!-- 4 Viewfinder brackets -->
+          <path d="M140 180v-40h40 M372 180v-40h-40 M140 332v40h40 M372 332v40h-40" fill="none" stroke="url(#g7_accent)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- User Silhouette -->
+          <circle cx="256" cy="220" r="46" fill="#ffffff"/>
+          <path d="M190 330c0-44 30-72 66-72s66 28 66 72" fill="#ffffff"/>
+        </svg>`
+      },
+      {
+        id: 8,
+        tag: "Konsept 8 • Döngü & Akış",
+        title: "Follower Churn (Çift Yönlü Ok)",
+        desc: "Takip edenler ve takipten çıkanların sürekli döngüsünü sembolize eden dairesel ters yönlü oklar ve merkez lens.",
+        svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g8_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0e1322"/><stop offset="100%" stop-color="#070911"/></linearGradient>
+            <linearGradient id="g8_in" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#059669"/></linearGradient>
+            <linearGradient id="g8_out" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#e11d48"/></linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="110" fill="url(#g8_bg)"/>
+          <!-- Top green arc (in) -->
+          <path d="M160 210 A130 130 0 0 1 352 210" fill="none" stroke="url(#g8_in)" stroke-width="22" stroke-linecap="round"/>
+          <polygon points="352,185 375,225 330,225" fill="url(#g8_in)"/>
+          <!-- Bottom red arc (out) -->
+          <path d="M352 302 A130 130 0 0 1 160 302" fill="none" stroke="url(#g8_out)" stroke-width="22" stroke-linecap="round"/>
+          <polygon points="160,327 137,287 182,287" fill="url(#g8_out)"/>
+          <!-- Center lens -->
+          <circle cx="256" cy="256" r="32" fill="#ffffff" filter="drop-shadow(0 4px 16px rgba(255,255,255,0.3))"/>
+        </svg>`
+      },
+      {
+        id: 9,
+        tag: "Konsept 9 • Karşılaştırma & Analiz",
+        title: "The Split Spectrum",
+        desc: "Ortadan ikiye ayrılmış modern prizma. Sol taraf stabil takipçileri, sağ taraftaki kırmızı sapma takipten çıkanları gösterir.",
+        svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g9_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#14141e"/><stop offset="100%" stop-color="#08080d"/></linearGradient>
+            <linearGradient id="g9_left" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#4338ca"/></linearGradient>
+            <linearGradient id="g9_right" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#be123c"/></linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="110" fill="url(#g9_bg)"/>
+          <!-- Left half pill -->
+          <path d="M236 140 H180 A60 60 0 0 0 120 200 V312 A60 60 0 0 0 180 372 H236 Z" fill="url(#g9_left)"/>
+          <!-- Right half pill with offset (broken/unfollowed) -->
+          <path d="M276 110 H332 A60 60 0 0 1 392 170 V282 A60 60 0 0 1 332 342 H276 Z" fill="url(#g9_right)"/>
+          <circle cx="200" cy="256" r="16" fill="#ffffff"/>
+          <line x1="314" y1="226" x2="354" y2="226" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 10,
+        tag: "Konsept 10 • Apple / Dribbble Stili",
+        title: "Clean Minimalist Target",
+        desc: "Ultra temiz, lüks minimalist cam/metalik efektli hedef lensi ve merkezde tek bir canlı neon nokta. Asla sırıtmaz, çok klas durur.",
+        svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g10_bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1a1c29"/><stop offset="100%" stop-color="#0e1017"/></linearGradient>
+            <linearGradient id="g10_ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b4259"/><stop offset="100%" stop-color="#1e2230"/></linearGradient>
+            <linearGradient id="g10_dot" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff007f"/><stop offset="100%" stop-color="#7928ca"/></linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="110" fill="url(#g10_bg)"/>
+          <circle cx="256" cy="256" r="160" fill="url(#g10_ring)" stroke="rgba(255,255,255,0.06)" stroke-width="4"/>
+          <circle cx="256" cy="256" r="110" fill="#141622" stroke="rgba(255,255,255,0.08)" stroke-width="3"/>
+          <circle cx="256" cy="256" r="64" fill="url(#g10_ring)"/>
+          <circle cx="256" cy="256" r="28" fill="url(#g10_dot)" filter="drop-shadow(0 0 20px #ff007f)"/>
+        </svg>`
+      }
+    ];
+
+    const container = document.getElementById('logoGrid');
+
+    logos.forEach(logo => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="preview-box">${logo.svg}</div>
+        <div class="tag">${logo.tag}</div>
+        <h3>${logo.title}</h3>
+        <p class="desc">${logo.desc}</p>
+        <button class="btn-download" onclick="downloadPNG(${logo.id})">512x512 PNG İndir</button>
+      `;
+      container.appendChild(card);
+    });
+
+    function downloadPNG(id) {
+      const logo = logos.find(l => l.id === id);
+      if (!logo) return;
+
+      const canvas = document.getElementById('exportCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, 512, 512);
+
+      const img = new Image();
+      const svgBlob = new Blob([logo.svg], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+
+      img.onload = function() {
+        ctx.drawImage(img, 0, 0, 512, 512);
+        URL.revokeObjectURL(url);
+
+        const a = document.createElement('a');
+        a.download = `tracklens-icon-${id}.png`;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+      };
+      img.src = url;
+    }
+  </script>
+</body>
+</html>

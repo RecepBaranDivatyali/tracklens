@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>TrackLens - Follower &amp; Unfollow Analyzer</title>
+  <script src="jszip.min.js"></script>
+  <style>
+    :root {
+      --bg: #090a0f;
+      --surface: #141721;
+      --surface-border: #232738;
+      --surface-hover: #1e2333;
+      --text: #f0f3f8;
+      --text-muted: #8c93a8;
+      --primary: #e1306c;
+      --primary-gradient: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      --danger: #ff4757;
+      --success: #2ed573;
+      --warning: #ffa502;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      padding-top: calc(var(--safe-top) + 12px);
+      padding-bottom: calc(var(--safe-bottom) + 76px);
+    }
+
+    header {
+      padding: 8px 20px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: #0f1422;
+      border: 1px solid #283048;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(225, 48, 108, 0.28);
+      overflow: hidden;
+    }
+
+    .brand-icon svg {
+      width: 30px;
+      height: 30px;
+    }
+
+    .brand-text h1 {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .lang-toggle {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      color: var(--text);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .lang-toggle:hover {
+      border-color: var(--primary);
+    }
+
+    .screen {
+      display: none;
+      padding: 0 16px;
+      flex: 1;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .import-hero {
+      text-align: center;
+      padding: 26px 18px;
+      background: var(--surface);
+      border: 2px dashed var(--surface-border);
+      border-radius: 20px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .import-hero.dragover {
+      border-color: var(--primary);
+      background: #1a1829;
+    }
+
+    .import-hero::before {
+      content: "";
+      position: absolute;
+      top: -40px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 160px;
+      height: 160px;
+      background: radial-gradient(circle, rgba(225, 48, 108, 0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-icon {
+      font-size: 44px;
+      margin-bottom: 10px;
+    }
+
+    .import-hero h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .import-hero p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .btn-primary {
+      background: var(--primary-gradient);
+      color: #fff;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(225, 48, 108, 0.35);
+      width: 100%;
+      justify-content: center;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .hidden-file-input {
+      display: none;
+    }
+
+    .loaded-status-card {
+      background: rgba(46, 213, 115, 0.08);
+      border: 1px solid rgba(46, 213, 115, 0.3);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .loaded-status-card.visible {
+      display: flex;
+    }
+
+    .loaded-status-info {
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .loaded-status-info span {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .loaded-status-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .security-badges {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--surface-border);
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 16px;
+      padding: 16px;
+      position: relative;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .stat-box:hover {
+      border-color: #383f5a;
+    }
+
+    .stat-box.highlight {
+      background: linear-gradient(135deg, rgba(255, 71, 87, 0.12), rgba(225, 48, 108, 0.05));
+      border-color: rgba(255, 71, 87, 0.3);
+    }
+
+    .stat-box .count {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+
+    .stat-box.highlight .count {
+      color: var(--danger);
+    }
+
+    .stat-box .label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .pills-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .pills-scroll::-webkit-scrollbar { display: none; }
+
+    .pill-btn {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--primary-gradient);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .search-wrapper {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-wrapper input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 14px;
+      padding: 12px 36px 12px 38px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      user-select: text;
+    }
+
+    .search-wrapper input:focus {
+      border-color: var(--primary);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 16px;
+      cursor: pointer;
+      display: none;
+    }
+
+    .user-list-card {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .list-header {
+      padding: 12px 16px;
+      background: #11141c;
+      border-bottom: 1px solid var(--surface-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      gap: 8px;
+    }
+
+    .btn-action {
+      background: var(--surface-border);
+      border: none;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-action:hover {
+      background: #2f354d;
+    }
+
+    .btn-danger-sm {
+      background: rgba(255, 71, 87, 0.15);
+      border: 1px solid rgba(255, 71, 87, 0.3);
+      color: var(--danger);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    ul.user-items {
+      list-style: none;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    li.user-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid #1a1e2b;
+      gap: 10px;
+    }
+
+    li.user-row:last-child {
+      border-bottom: none;
+    }
+
+    .user-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .user-idx {
+      font-size: 12px;
+      color: var(--text-muted);
+      min-width: 28px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #252a3b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: #ff8ca3;
+      flex-shrink: 0;
+    }
+
+    .user-meta {
+      overflow: hidden;
+    }
+
+    .username-text {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      user-select: text;
+      display: block;
+    }
+
+    .user-tag {
+      display: inline-block;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(255, 165, 2, 0.15);
+      color: var(--warning);
+      margin-top: 2px;
+    }
+
+    .btn-open-ig {
+      background: rgba(88, 166, 255, 0.1);
+      border: 1px solid rgba(88, 166, 255, 0.25);
+      color: #58a6ff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .history-card {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .history-card h3 {
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .history-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .compare-result-box {
+      background: #121622;
+      border: 1px solid #2b324a;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .compare-result-box.visible {
+      display: block;
+    }
+
+    .guide-step {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .step-number {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary-gradient);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .step-content h4 {
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .step-content p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .guide-note {
+      background: rgba(240, 148, 51, 0.1);
+      border: 1px solid rgba(240, 148, 51, 0.25);
+      color: #f09433;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: 16px;
+    }
+
+    .legal-box {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .legal-box h3 {
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .lang-options {
+      display: flex;
+      gap: 8px;
+    }
+
+    .lang-option-btn {
+      flex: 1;
+      background: #0f1320;
+      border: 1px solid var(--surface-border);
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+
+    .lang-option-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .lang-option-btn.active {
+      background: var(--primary-gradient);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(20, 23, 33, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--surface-border);
+      display: flex;
+      justify-content: space-around;
+      padding-top: 8px;
+      padding-bottom: calc(var(--safe-bottom) + 8px);
+      z-index: 1000;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 20%;
+    }
+
+    .nav-item .nav-icon {
+      font-size: 20px;
+      transition: transform 0.15s ease;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-item.active .nav-icon {
+      transform: scale(1.1);
+    }
+
+    .loader-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(9, 10, 15, 0.85);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+    }
+
+    .loader-overlay.active {
+      display: flex;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 3px solid rgba(225, 48, 108, 0.2);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 16px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(var(--safe-bottom) + 82px);
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e2436;
+      border: 1px solid #353e5c;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 24px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 2500;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Overlay -->
+  <div class="loader-overlay" id="loader">
+    <div class="spinner"></div>
+    <div style="font-size: 14px; font-weight: 600;" id="loaderText">Analyzing data...</div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="236" cy="190" r="72" fill="#f1f5f9"/>
+          <path d="M110 376c0-68 56-118 126-118s126 50 126 118z" fill="#e2e8f0"/>
+          <circle cx="370" cy="350" r="74" fill="#ff2e63"/>
+          <rect x="325" y="340" width="90" height="20" rx="10" fill="#ffffff"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>TrackLens</h1>
+        <p id="brandSubtitle">100% Safe • Zero Password</p>
+      </div>
+    </div>
+    <button class="lang-toggle" id="langBtn" type="button" aria-label="Switch language to Turkish">TR</button>
+  </header>
+
+  <!-- SCREEN 1: IMPORT / UPLOAD -->
+  <section class="screen active" id="screen-import">
+    <div class="loaded-status-card" id="loadedStatusCard">
+      <div class="loaded-status-info" id="loadedStatusInfo"></div>
+      <div class="loaded-status-actions">
+        <button class="btn-action" id="goToDashboardBtn" type="button" onclick="switchScreen('screen-dashboard')">View Analysis →</button>
+        <button class="btn-danger-sm" id="clearDataBtn" type="button">Reset</button>
+      </div>
+    </div>
+
+    <div class="import-hero" id="dropZone">
+      <div class="hero-icon">📁</div>
+      <h2 id="importTitle">Import Your Instagram Data</h2>
+      <p id="importDesc">Select or drag &amp; drop the ZIP file (or followers/following files) downloaded from Instagram. All analysis happens locally on your device.</p>
+      
+      <button class="btn-primary" id="selectZipBtn" type="button">
+        <span>📦</span>
+        <span id="btnSelectText">Select ZIP or Files</span>
+      </button>
+      <input type="file" id="fileInput" class="hidden-file-input" accept=".zip,.json,.html,application/zip,application/x-zip-compressed,application/octet-stream,application/json,text/html" multiple>
+
+      <div class="security-badges">
+        <div class="badge-item"><span>🔒</span> <span id="badgeNoPass">No Password</span></div>
+        <div class="badge-item"><span>📱</span> <span id="badgeLocal">On-Device Only</span></div>
+        <div class="badge-item"><span>🛡️</span> <span id="badgeNoBan">Zero Ban Risk</span></div>
+      </div>
+    </div>
+
+    <div class="history-card">
+      <h3 id="quickHelpTitle">How do I get my file?</h3>
+      <p id="quickHelpDesc">Go to Instagram &gt; Settings &gt; Accounts Center &gt; Your information and permissions &gt; Download your information.</p>
+      <button class="btn-action" id="btnReadGuide" type="button" style="padding: 10px 16px; font-size: 13px;" onclick="switchScreen('screen-guide')">Read Step-by-Step Guide →</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: DASHBOARD / RESULTS -->
+  <section class="screen" id="screen-dashboard">
+    <div class="stats-grid">
+      <div class="stat-box highlight" onclick="selectFilterPill('not_following_back')">
+        <div class="count" id="statNotFb">0</div>
+        <div class="label" id="lblNotFb">Not Following Back</div>
+      </div>
+      <div class="stat-box" onclick="selectFilterPill('fans')">
+        <div class="count" id="statFans">0</div>
+        <div class="label" id="lblFans">You Don't Follow Back</div>
+      </div>
+      <div class="stat-box" onclick="selectFilterPill('mutual')">
+        <div class="count" id="statMutual">0</div>
+        <div class="label" id="lblMutual">Mutual Followers</div>
+      </div>
+      <div class="stat-box" onclick="selectFilterPill('all_following')">
+        <div class="count" id="statFollowing">0</div>
+        <div class="label" id="lblFollowing">Following</div>
+      </div>
+    </div>
+
+    <div class="pills-scroll">
+      <button class="pill-btn active" type="button" data-type="not_following_back"><span id="pillLblNotFb">Not Following Back</span> (<span id="pillCountNotFb">0</span>)</button>
+      <button class="pill-btn" type="button" data-type="fans"><span id="pillLblFans">Fans</span> (<span id="pillCountFans">0</span>)</button>
+      <button class="pill-btn" type="button" data-type="mutual"><span id="pillLblMutual">Mutual</span> (<span id="pillCountMutual">0</span>)</button>
+      <button class="pill-btn" type="button" data-type="pending" id="pillPendingBtn" style="display:none;"><span id="pillLblPending">Pending Requests</span> (<span id="pillCountPending">0</span>)</button>
+      <button class="pill-btn" type="button" data-type="all_following"><span id="pillLblAllFollowing">All Following</span> (<span id="pillCountFollowing">0</span>)</button>
+      <button class="pill-btn" type="button" data-type="all_followers"><span id="pillLblAllFollowers">All Followers</span> (<span id="pillCountFollowers">0</span>)</button>
+    </div>
+
+    <div class="search-wrapper">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search username...">
+      <button class="search-clear" id="searchClearBtn" type="button" aria-label="Clear">✕</button>
+    </div>
+
+    <div class="user-list-card">
+      <div class="list-header">
+        <span id="listTitle">Not Following Back</span>
+        <button class="btn-action" id="copyListBtn" type="button">Copy List</button>
+      </div>
+      <ul class="user-items" id="usersList">
+        <li id="emptyListMsg" style="padding: 30px; text-align: center; color: var(--text-muted); font-size: 13px;">No data loaded yet.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: HISTORY & COMPARE -->
+  <section class="screen" id="screen-history">
+    <div class="history-card">
+      <h3 id="histTitle">📅 Track Follower Changes</h3>
+      <p id="histDesc">Save today's snapshot. Next time you import a new file, compare it with your snapshot to see who unfollowed you between the two dates.</p>
+      <button class="btn-primary" id="saveSnapshotBtn" type="button">💾 <span id="btnSaveSnapText">Save Today's Snapshot</span></button>
+    </div>
+
+    <div class="compare-result-box" id="compareResultBox"></div>
+
+    <div class="user-list-card">
+      <div class="list-header">
+        <span id="savedSnapsHeader">Saved Snapshots</span>
+      </div>
+      <ul class="user-items" id="historySnapshotsList"></ul>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: GUIDE -->
+  <section class="screen" id="screen-guide">
+    <div class="history-card">
+      <h3 id="guideMainTitle">📖 How to Download Instagram Data?</h3>
+      <p id="guideMainSub">Request your official data export in 1 minute:</p>
+
+      <div class="guide-step">
+        <div class="step-number">1</div>
+        <div class="step-content">
+          <h4 id="gStep1Title">Accounts Center</h4>
+          <p id="gStep1Desc">Open your Instagram profile, tap the top-right menu (☰) and go to <strong>Accounts Center &gt; Your information and permissions &gt; Download your information</strong>.</p>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <h4 id="gStep2Title">Select Information</h4>
+          <p id="gStep2Desc">Tap <strong>"Download or transfer information"</strong>, choose <strong>"Some of your information"</strong>, and check <strong>"Followers and following"</strong>.</p>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="step-number">3</div>
+        <div class="step-content">
+          <h4 id="gStep3Title">Format &amp; Date Range</h4>
+          <p id="gStep3Desc">Choose either <strong>JSON or HTML</strong> format (both are supported) and set Date Range to <strong>"All time"</strong>.</p>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="step-number">4</div>
+        <div class="step-content">
+          <h4 id="gStep4Title">Import into TrackLens</h4>
+          <p id="gStep4Desc">Select the downloaded <strong>.ZIP</strong> file directly in TrackLens without extracting it!</p>
+        </div>
+      </div>
+
+      <div class="guide-note" id="guideTipBox">
+        ⚡ <strong>Tip:</strong> You don't need to unzip the archive. Just select the .zip file directly.
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 5: SETTINGS & LEGAL -->
+  <section class="screen" id="screen-settings">
+    <div class="legal-box">
+      <h3 id="langSettingTitle">🌐 Language</h3>
+      <p id="langSettingDesc" style="margin-bottom: 12px;">Choose your preferred app language. Uses English by default on non-Turkish devices.</p>
+      <div class="lang-options" role="group" aria-labelledby="langSettingTitle">
+        <button class="lang-option-btn active" id="langOptEn" type="button" data-lang="EN" aria-pressed="true">English (EN)</button>
+        <button class="lang-option-btn" id="langOptTr" type="button" data-lang="TR" aria-pressed="false">Türkçe (TR)</button>
+      </div>
+    </div>
+
+    <div class="legal-box">
+      <h3 id="privTitle">🛡️ Privacy Policy</h3>
+      <p id="privDesc">TrackLens is built with a strict privacy-first architecture. None of your Instagram data, follower lists, or personal information is ever transmitted to or stored on external servers. All processing happens 100% locally in your device memory.</p>
+    </div>
+
+    <div class="legal-box">
+      <h3 id="discTitle">⚖️ Legal Disclaimer</h3>
+      <p id="discDesc">TrackLens is an independent utility tool and is not affiliated with, endorsed, sponsored, or certified by Meta Platforms, Inc. or Instagram. All trademarks belong to their respective owners.</p>
+    </div>
+
+    <div class="legal-box" style="text-align: center;">
+      <p style="font-weight: 600; color: var(--text);">TrackLens v1.4</p>
+      <p style="margin-top: 4px;" id="compatText">Google Play • App Store • Huawei AppGallery • Web</p>
+    </div>
+  </section>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" type="button" onclick="switchScreen('screen-import')">
+      <span class="nav-icon">📥</span>
+      <span id="navImport">Import</span>
+    </button>
+    <button class="nav-item" type="button" onclick="switchScreen('screen-dashboard')">
+      <span class="nav-icon">📊</span>
+      <span id="navDashboard">Analyze</span>
+    </button>
+    <button class="nav-item" type="button" onclick="switchScreen('screen-history')">
+      <span class="nav-icon">⏱️</span>
+      <span id="navHistory">History</span>
+    </button>
+    <button class="nav-item" type="button" onclick="switchScreen('screen-guide')">
+      <span class="nav-icon">📖</span>
+      <span id="navGuide">Guide</span>
+    </button>
+    <button class="nav-item" type="button" onclick="switchScreen('screen-settings')">
+      <span class="nav-icon">⚙️</span>
+      <span id="navSettings">Settings</span>
+    </button>
+  </nav>
+
+  <script>
+    // State
+    let followersSet = new Set();
+    let followingSet = new Set();
+    let pendingSet = new Set();
+    let currentFilter = 'not_following_back';
+    let searchQuery = '';
+    let activeCompareIdx = null;
+
+    function detectInitialLanguage() {
+      try {
+        const saved = localStorage.getItem('tracklens_lang');
+        if (saved === 'EN' || saved === 'TR') return saved;
+      } catch (e) {}
+      const nav = typeof navigator !== 'undefined' ? navigator : {};
+      const primary = (Array.isArray(nav.languages) && nav.languages.find(Boolean)) || nav.language || nav.userLanguage || '';
+      return String(primary).trim().toLowerCase().startsWith('tr') ? 'TR' : 'EN';
+    }
+
+    let currentLang = detectInitialLanguage();
+
+    const I18N = {
+      TR: {
+        pageTitle: 'TrackLens - Takipçi & Unfollow Analizi',
+        langToggleLabel: 'Dili İngilizceye çevir',
+        searchClearLabel: 'Temizle',
+        closeBtn: 'Kapat',
+        langSettingTitle: '🌐 Dil / Language',
+        langSettingDesc: 'Uygulama dilini seç. Türkçe dışındaki cihazlarda varsayılan olarak İngilizce açılır.',
+        brandSubtitle: '100% Güvenli • Sıfır Şifre',
+        importTitle: 'Instagram Verini Yükle',
+        importDesc: "Instagram'dan indirdiğin ZIP dosyasını (veya followers/following dosyalarını) doğrudan seç ya da buraya sürükle. Tüm analiz anında cihazında yapılır.",
+        btnSelectText: 'ZIP veya Dosya Seç',
+        badgeNoPass: 'Şifre İstemez',
+        badgeLocal: 'Cihazda İşlenir',
+        badgeNoBan: 'Sıfır Ban Riski',
+        quickHelpTitle: 'Dosyayı nereden alacağım?',
+        quickHelpDesc: 'Instagram > Ayarlar > Hesaplar Merkezi > Bilgilerin ve İzinlerin > Bilgilerini İndir adımlarını takip ederek dosyanı talep edebilirsin.',
+        btnReadGuide: 'Detaylı Rehberi Oku →',
+        goToDashboardBtn: 'Analizi Gör →',
+        clearDataBtn: 'Sıfırla',
+        lblNotFb: 'Geri Takip Etmeyen',
+        lblFans: 'Senin Takip Etmediğin',
+        lblMutual: 'Ortak Takipleşilen',
+        lblFollowing: 'Takip Ettiklerin',
+        pillLblNotFb: 'Geri Takip Etmeyenler',
+        pillLblFans: 'Hayranlar',
+        pillLblMutual: 'Ortak',
+        pillLblPending: 'Bekleyen İstekler',
+        pillLblAllFollowing: 'Tüm Takip Edilenler',
+        pillLblAllFollowers: 'Tüm Takipçiler',
+        searchPlaceholder: 'Kullanıcı adı ara...',
+        copyListBtn: 'Listeyi Kopyala',
+        profileBtn: 'Profil ↗',
+        deletedAccountTag: 'Silinmiş / Kapatılmış Hesap',
+        noUserFound: 'Bu filtrede kullanıcı bulunamadı.',
+        noDataLoaded: 'Henüz veri yüklenmedi. "Yükle" sekmesinden ZIP dosyanızı seçin.',
+        histTitle: '📅 Takipçi Değişimlerini İzle',
+        histDesc: 'Bugünkü analizini kaydet. Daha sonra yeni bir dosya yüklediğinde eski kaydınla karşılaştır ve "Bu iki tarih arasında kimler takipten çıkmış?" anında öğren.',
+        btnSaveSnapText: 'Bugünkü Veriyi Kaydet',
+        savedSnapsHeader: 'Kaydedilen Geçmiş Kayıtlar',
+        noHistory: 'Kayıtlı geçmiş bulunamadı.',
+        compareBtn: 'Karşılaştır',
+        deleteBtn: 'Sil',
+        guideMainTitle: '📖 Instagram Verisi Nasıl İndirilir?',
+        guideMainSub: 'Instagram resmi verini 1 dakikada talep edebilirsin:',
+        gStep1Title: 'Hesaplar Merkezi',
+        gStep1Desc: "Instagram profilinde sağ üstteki 3 çizgiye bas ve <strong>Hesaplar Merkezi &gt; Bilgilerin ve İzinlerin &gt; Bilgilerini İndir</strong>'e gir.",
+        gStep2Title: 'Bilgilerini Seç',
+        gStep2Desc: '<strong>"Bilgi İndir veya Aktar"</strong>a bas. <strong>"Bazı Bilgilerini Seç"</strong> de ve listeden sadece <strong>"Takipçiler ve Takip Edilenler"</strong>i işaretle.',
+        gStep3Title: 'Biçim & Tarih Aralığı',
+        gStep3Desc: 'Biçim olarak <strong>JSON veya HTML</strong> seçebilirsin (ikisini de destekleriz). Tarih aralığını mutlaka <strong>"Tüm Zamanlar"</strong> yap.',
+        gStep4Title: 'Uygulamaya Yükle',
+        gStep4Desc: "İndirdiğin <strong>.ZIP</strong> dosyasını hiç açmadan TrackLens'e yükle. İşte bu kadar!",
+        guideTipBox: '⚡ <strong>İpucu:</strong> Zip dosyasını açmana veya ayıklamana gerek yoktur. Doğrudan zip dosyasını seçebilirsin.',
+        privTitle: '🛡️ Gizlilik Politikası (Privacy Policy)',
+        privDesc: 'TrackLens, kullanıcı gizliliğini en üst seviyede tutmak için tasarlanmıştır. Yüklediğiniz hiçbir Instagram verisi, takipçi listesi veya kişisel bilgi hiçbir harici sunucuya iletilmez veya depolanmaz. Tüm analizler %100 oranında cihazınızın yerel belleğinde gerçekleştirilir.',
+        discTitle: '⚖️ Yasal Uyarı & Telif Hakkı (Disclaimer)',
+        discDesc: "TrackLens bağımsız bir yardımcı araçtır. Instagram, Meta Platforms, Inc. veya bağlı şirketleriyle hiçbir ticari ortaklığı, resmi bağlantısı, yetkilendirmesi veya sponsorluğu bulunmamaktadır. Instagram ve ilgili ticari markalar Meta Platforms, Inc.'e aittir.",
+        navImport: 'Yükle',
+        navDashboard: 'Analiz',
+        navHistory: 'Geçmiş',
+        navGuide: 'Rehber',
+        navSettings: 'Ayarlar',
+        loadingFiles: 'Dosyalar okunuyor...',
+        loadingZip: 'ZIP paketi taranıyor...',
+        toastError: (msg) => `Hata: ${msg}`,
+        toastCopied: (n) => `${n} kullanıcı adı panoya kopyalandı!`,
+        toastSnapSaved: 'Anlık kayıt (Snapshot) kaydedildi!',
+        toastSnapDeleted: 'Kayıt silindi.',
+        toastReset: 'Yüklü veriler sıfırlandı.',
+        toastLoadFirst: 'Önce güncel bir takipçi dosyası yüklemelisin!',
+        toastPartialFollowersOnly: (n) => `✓ ${n} takipçi yüklendi. Karşılaştırma için şimdi "following" (takip edilenler) dosyasını da seçin.`,
+        toastPartialFollowingOnly: (n) => `✓ ${n} takip edilen yüklendi. Karşılaştırma için şimdi "followers" (takipçiler) dosyasını da seçin.`,
+        toastNoValidData: 'Seçilen dosyada takipçi veya takip edilen verisi bulunamadı. Lütfen Instagram ZIP veya HTML/JSON dosyanızı kontrol edin.',
+        statusSummary: (flw, flg) => `Yüklü Veri: <span>${flw} Takipçi</span> • <span>${flg} Takip Edilen</span>`,
+        cmpHeader: (d) => `${d} Kaydı ile Karşılaştırma`,
+        cmpLost: (n) => `Takipten Çıkanlar (${n})`,
+        cmpGained: (n) => `Yeni Gelen Takipçiler (${n})`,
+        cmpNone: 'Yok'
+      },
+      EN: {
+        pageTitle: 'TrackLens - Follower & Unfollow Analyzer',
+        langToggleLabel: 'Switch language to Turkish',
+        searchClearLabel: 'Clear',
+        closeBtn: 'Close',
+        langSettingTitle: '🌐 Language',
+        langSettingDesc: 'Choose your preferred app language. Uses English by default on non-Turkish devices.',
+        brandSubtitle: '100% Safe • Zero Password',
+        importTitle: 'Import Your Instagram Data',
+        importDesc: 'Select or drag & drop the ZIP file (or followers/following files) downloaded from Instagram. All analysis happens locally on your device.',
+        btnSelectText: 'Select ZIP or Files',
+        badgeNoPass: 'No Password',
+        badgeLocal: 'On-Device Only',
+        badgeNoBan: 'Zero Ban Risk',
+        quickHelpTitle: 'How do I get my file?',
+        quickHelpDesc: 'Go to Instagram > Settings > Accounts Center > Your information and permissions > Download your information.',
+        btnReadGuide: 'Read Step-by-Step Guide →',
+        goToDashboardBtn: 'View Analysis →',
+        clearDataBtn: 'Reset',
+        lblNotFb: 'Not Following Back',
+        lblFans: 'You Don\'t Follow Back',
+        lblMutual: 'Mutual Followers',
+        lblFollowing: 'Following',
+        pillLblNotFb: 'Not Following Back',
+        pillLblFans: 'Fans',
+        pillLblMutual: 'Mutual',
+        pillLblPending: 'Pending Requests',
+        pillLblAllFollowing: 'All Following',
+        pillLblAllFollowers: 'All Followers',
+        searchPlaceholder: 'Search username...',
+        copyListBtn: 'Copy List',
+        profileBtn: 'Profile ↗',
+        deletedAccountTag: 'Deleted / Deactivated Account',
+        noUserFound: 'No users found in this filter.',
+        noDataLoaded: 'No data loaded yet. Please import your ZIP file from the "Import" tab.',
+        histTitle: '📅 Track Follower Changes',
+        histDesc: 'Save today\'s snapshot. Next time you import a new file, compare it with your snapshot to see who unfollowed you between the two dates.',
+        btnSaveSnapText: 'Save Today\'s Snapshot',
+        savedSnapsHeader: 'Saved Snapshots',
+        noHistory: 'No saved snapshots yet.',
+        compareBtn: 'Compare',
+        deleteBtn: 'Delete',
+        guideMainTitle: '📖 How to Download Instagram Data?',
+        guideMainSub: 'Request your official data export in 1 minute:',
+        gStep1Title: 'Accounts Center',
+        gStep1Desc: 'Open your Instagram profile, tap the top-right menu (☰) and go to <strong>Accounts Center &gt; Your information and permissions &gt; Download your information</strong>.',
+        gStep2Title: 'Select Information',
+        gStep2Desc: 'Tap <strong>"Download or transfer information"</strong>, choose <strong>"Some of your information"</strong>, and check <strong>"Followers and following"</strong>.',
+        gStep3Title: 'Format & Date Range',
+        gStep3Desc: 'Choose either <strong>JSON or HTML</strong> format (both are supported) and set Date Range to <strong>"All time"</strong>.',
+        gStep4Title: 'Import into TrackLens',
+        gStep4Desc: 'Select the downloaded <strong>.ZIP</strong> file directly in TrackLens without extracting it!',
+        guideTipBox: '⚡ <strong>Tip:</strong> You don\'t need to unzip the archive. Just select the .zip file directly.',
+        privTitle: '🛡️ Privacy Policy',
+        privDesc: 'TrackLens is built with a strict privacy-first architecture. None of your Instagram data, follower lists, or personal information is ever transmitted to or stored on external servers. All processing happens 100% locally in your device memory.',
+        discTitle: '⚖️ Legal Disclaimer',
+        discDesc: 'TrackLens is an independent utility tool and is not affiliated with, endorsed, sponsored, or certified by Meta Platforms, Inc. or Instagram. All trademarks belong to their respective owners.',
+        navImport: 'Import',
+        navDashboard: 'Analyze',
+        navHistory: 'History',
+        navGuide: 'Guide',
+        navSettings: 'Settings',
+        loadingFiles: 'Reading files...',
+        loadingZip: 'Scanning ZIP archive...',
+        toastError: (msg) => `Error: ${msg}`,
+        toastCopied: (n) => `Copied ${n} usernames to clipboard!`,
+        toastSnapSaved: 'Snapshot saved!',
+        toastSnapDeleted: 'Snapshot deleted.',
+        toastReset: 'Loaded data cleared.',
+        toastLoadFirst: 'Please import a current follower dataset first!',
+        toastPartialFollowersOnly: (n) => `✓ Loaded ${n} followers. Now select your "following" file to compare.`,
+        toastPartialFollowingOnly: (n) => `✓ Loaded ${n} following. Now select your "followers" file to compare.`,
+        toastNoValidData: 'No valid followers or following data found in the selected file.',
+        statusSummary: (flw, flg) => `Loaded: <span>${flw} Followers</span> • <span>${flg} Following</span>`,
+        cmpHeader: (d) => `Comparison with ${d}`,
+        cmpLost: (n) => `Lost Followers / Unfollowed (${n})`,
+        cmpGained: (n) => `New Followers (${n})`,
+        cmpNone: 'None'
+      }
+    };
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.EN[key] || key;
+    }
+
+    const fileInput = document.getElementById('fileInput');
+    const selectZipBtn = document.getElementById('selectZipBtn');
+    const dropZone = document.getElementById('dropZone');
+    const loader = document.getElementById('loader');
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+
+    function showToast(msg, duration = 3200) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), duration);
+    }
+
+    function showLoader(text) {
+      document.getElementById('loaderText').textContent = text;
+      loader.classList.add('active');
+    }
+
+    function hideLoader() {
+      loader.classList.remove('active');
+    }
+
+    function switchScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const targetEl = document.getElementById(screenId);
+      if (targetEl) targetEl.classList.add('active');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const target = btn.getAttribute('onclick');
+        if (target && target.includes(screenId)) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+      window.scrollTo(0, 0);
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = currentLang === 'EN' ? 'en' : 'tr';
+      document.title = t('pageTitle');
+      const langBtn = document.getElementById('langBtn');
+      langBtn.textContent = currentLang === 'TR' ? 'EN' : 'TR';
+      langBtn.setAttribute('aria-label', t('langToggleLabel'));
+      document.getElementById('searchClearBtn').setAttribute('aria-label', t('searchClearLabel'));
+
+      const textIds = [
+        'brandSubtitle', 'importTitle', 'importDesc', 'btnSelectText',
+        'badgeNoPass', 'badgeLocal', 'badgeNoBan', 'quickHelpTitle',
+        'quickHelpDesc', 'btnReadGuide', 'goToDashboardBtn', 'clearDataBtn',
+        'lblNotFb', 'lblFans', 'lblMutual', 'lblFollowing',
+        'pillLblNotFb', 'pillLblFans', 'pillLblMutual', 'pillLblPending',
+        'pillLblAllFollowing', 'pillLblAllFollowers', 'copyListBtn',
+        'histTitle', 'histDesc', 'btnSaveSnapText', 'savedSnapsHeader',
+        'guideMainTitle', 'guideMainSub', 'gStep1Title', 'gStep2Title',
+        'gStep3Title', 'gStep4Title', 'langSettingTitle', 'langSettingDesc',
+        'privTitle', 'privDesc', 'discTitle', 'discDesc',
+        'navImport', 'navDashboard', 'navHistory', 'navGuide', 'navSettings'
+      ];
+      textIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = t(id);
+      });
+
+      const htmlIds = ['gStep1Desc', 'gStep2Desc', 'gStep3Desc', 'gStep4Desc', 'guideTipBox'];
+      htmlIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = t(id);
+      });
+
+      document.querySelectorAll('.lang-option-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-lang') === currentLang;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      });
+
+      document.getElementById('searchInput').placeholder = t('searchPlaceholder');
+      updateUI();
+      loadHistory();
+
+      const compareBox = document.getElementById('compareResultBox');
+      if (activeCompareIdx !== null && compareBox && compareBox.classList.contains('visible')) {
+        compareWithSnapshot(activeCompareIdx);
+      }
+    }
+
+    function setLanguage(lang) {
+      if (lang !== 'EN' && lang !== 'TR') return;
+      currentLang = lang;
+      try {
+        localStorage.setItem('tracklens_lang', currentLang);
+      } catch (e) {}
+      applyLanguage();
+    }
+
+    document.getElementById('langBtn').addEventListener('click', () => {
+      setLanguage(currentLang === 'TR' ? 'EN' : 'TR');
+    });
+
+    document.querySelectorAll('.lang-option-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setLanguage(btn.getAttribute('data-lang'));
+      });
+    });
+
+    // Persistence of current session data
+    function saveCurrentSession() {
+      try {
+        if (followersSet.size === 0 && followingSet.size === 0) {
+          localStorage.removeItem('tracklens_state_v2');
+          return;
+        }
+        localStorage.setItem('tracklens_state_v2', JSON.stringify({
+          followers: Array.from(followersSet),
+          following: Array.from(followingSet),
+          pending: Array.from(pendingSet)
+        }));
+      } catch (e) {
+        console.warn('Session save warning:', e);
+      }
+    }
+
+    function restoreCurrentSession() {
+      try {
+        const raw = localStorage.getItem('tracklens_state_v2');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.followers)) parsed.followers.forEach(u => followersSet.add(u));
+        if (Array.isArray(parsed.following)) parsed.following.forEach(u => followingSet.add(u));
+        if (Array.isArray(parsed.pending)) parsed.pending.forEach(u => pendingSet.add(u));
+      } catch (e) {
+        console.warn('Session restore warning:', e);
+      }
+    }
+
+    document.getElementById('clearDataBtn').addEventListener('click', () => {
+      followersSet.clear();
+      followingSet.clear();
+      pendingSet.clear();
+      saveCurrentSession();
+      updateUI();
+      showToast(t('toastReset'));
+    });
+
+    // Username normalization & validation
+    const IGNORED_ROUTES = new Set([
+      'explore', 'direct', 'reels', 'stories', 'accounts', 'legal',
+      'about', '_u', 'p', 'tv', 'reel', 'privacy', 'terms', 'help', 'challenge'
+    ]);
+
+    function extractUsername(raw) {
+      if (!raw || typeof raw !== 'string') return null;
+      let u = raw.trim().replace(/^@/, '').toLowerCase();
+      // If a full URL was passed in title/value
+      if (u.includes('instagram.com/')) {
+        const m = u.match(/(?:^|\/\/)(?:www\.|m\.)?instagram\.com\/(?:_u\/)?([a-z0-9._]+)/i);
+        if (m && m[1]) u = m[1].toLowerCase();
+      }
+      u = u.replace(/\/+$/, '');
+      if (!u || IGNORED_ROUTES.has(u)) return null;
+      if (!/^[a-z0-9._]{1,40}$/.test(u)) return null;
+      return u;
+    }
+
+    function parseHTML(content) {
+      const users = new Set();
+      if (!content || typeof content !== 'string') return users;
+
+      try {
+        const doc = new DOMParser().parseFromString(content, 'text/html');
+
+        // 1) Standard <a href="https://www.instagram.com/(_u/)?username">
+        doc.querySelectorAll('a[href]').forEach(a => {
+          const href = a.getAttribute('href') || '';
+          const m = href.match(/^https?:\/\/(?:www\.|m\.)?instagram\.com\/(?:_u\/)?([a-zA-Z0-9._]+)\/?(?:\?.*|#.*)?$/i);
+          if (m && m[1]) {
+            const u = extractUsername(m[1]);
+            if (u) users.add(u);
+          }
+        });
+
+        // 2) Table layout format (<tr><td>Kullanıcı adı / Username</td><td>username</td></tr>)
+        doc.querySelectorAll('tr').forEach(tr => {
+          const tds = tr.querySelectorAll('td');
+          if (tds.length >= 2) {
+            const label = (tds[0].textContent || '').trim().toLowerCase();
+            if (label === 'kullanıcı adı' || label === 'kullanici adi' || label === 'username') {
+              const u = extractUsername(tds[1].textContent || '');
+              if (u) users.add(u);
+            }
+          }
+        });
+
+        // 3) <h2> username headers in following.html if <a> links were stripped
+        if (users.size === 0) {
+          doc.querySelectorAll('h2').forEach(h2 => {
+            const u = extractUsername(h2.textContent || '');
+            if (u) users.add(u);
+          });
+        }
+      } catch (e) {
+        console.error('DOMParser error:', e);
+      }
+
+      // Regex fallback
+      if (users.size === 0) {
+        const regex = /href=['"]https?:\/\/(?:www\.|m\.)?instagram\.com\/(?:_u\/)?([a-zA-Z0-9._]+)\/?(?:\?[^'"]*)?['"]/gi;
+        let match;
+        while ((match = regex.exec(content)) !== null) {
+          const u = extractUsername(match[1]);
+          if (u) users.add(u);
+        }
+      }
+      return users;
+    }
+
+    function parseJSON(content) {
+      const users = new Set();
+      if (!content || typeof content !== 'string') return users;
+
+      try {
+        const data = JSON.parse(content);
+        let list = [];
+        if (Array.isArray(data)) {
+          list = data;
+        } else if (data && typeof data === 'object') {
+          for (const key of Object.keys(data)) {
+            if (Array.isArray(data[key])) {
+              list = list.concat(data[key]);
+            }
+          }
+        }
+
+        list.forEach(item => {
+          if (!item || typeof item !== 'object') return;
+          let addedFromItem = false;
+
+          if (Array.isArray(item.string_list_data) && item.string_list_data.length > 0) {
+            item.string_list_data.forEach(entry => {
+              if (!entry || typeof entry !== 'object') return;
+              let candidate = entry.value || null;
+              if (!candidate && entry.href) {
+                const m = entry.href.match(/instagram\.com\/(?:_u\/)?([a-zA-Z0-9._]+)/i);
+                if (m && m[1]) candidate = m[1];
+              }
+              const u = extractUsername(candidate);
+              if (u) {
+                users.add(u);
+                addedFromItem = true;
+              }
+            });
+          }
+
+          if (!addedFromItem && item.title) {
+            const u = extractUsername(item.title);
+            if (u) {
+              users.add(u);
+              addedFromItem = true;
+            }
+          }
+
+          if (!addedFromItem && item.value) {
+            const u = extractUsername(item.value);
+            if (u) users.add(u);
+          }
+        });
+      } catch (e) {
+        console.error('JSON parse error:', e);
+      }
+      return users;
+    }
+
+    // Check first 4 bytes for ZIP signature (PK\x03\x04)
+    async function isZipFile(file) {
+      const fname = (file.name || '').toLowerCase();
+      if (fname.endsWith('.zip') || file.type === 'application/zip' || file.type === 'application/x-zip-compressed') {
+        return true;
+      }
+      try {
+        const slice = file.slice(0, 4);
+        const buf = await slice.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        return bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4B && bytes[2] === 0x03 && bytes[3] === 0x04;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // Classify individual non-zip file by filename OR content
+    function classifySingleFile(fileName, textContent) {
+      const base = (fileName || '').split(/[/\\]/).pop().toLowerCase();
+      if (/^pending_follow_requests/i.test(base)) return 'pending';
+      if (/^followers(_\d+)?\.(html|json)$/i.test(base) || (base.includes('followers') && !base.includes('following'))) {
+        return 'followers';
+      }
+      if (/^following(_\d+)?\.(html|json)$/i.test(base) || (base.includes('following') && !base.includes('followers') && !base.includes('recently'))) {
+        return 'following';
+      }
+
+      // Auto-detect from content if filename was changed by user/OS
+      const head = (textContent || '').slice(0, 5000);
+      if (/"relationships_following"\s*:/i.test(head)) return 'following';
+      if (/"relationships_followers"\s*:/i.test(head)) return 'followers';
+      if (/"relationships_follow_requests_sent"\s*:/i.test(head)) return 'pending';
+      if (/instagram\.com\/_u\//i.test(head)) return 'following';
+      if (/<h1[^>]*>\s*(Takipçiler|Followers)\s*<\/h1>/i.test(head) || /<title>\s*(Takipçiler|Followers)\s*<\/title>/i.test(head)) {
+        return 'followers';
+      }
+      if (/<h1[^>]*>\s*(Takip Edilen|Following)\s*<\/h1>/i.test(head) || /<title>\s*(Takip Edilen|Following)\s*<\/title>/i.test(head)) {
+        return 'following';
+      }
+      // JSON array at root is Instagram's default format for followers_1.json
+      if (/^\s*\[\s*\{\s*"title"/i.test(head)) return 'followers';
+      return null;
+    }
+
+    selectZipBtn.addEventListener('click', () => fileInput.click());
+
+    // Drag & Drop support on import hero
+    ['dragenter', 'dragover'].forEach(evt => {
+      dropZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.add('dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach(evt => {
+      dropZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.remove('dragover');
+      });
+    });
+    dropZone.addEventListener('drop', (e) => {
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleSelectedFiles(e.dataTransfer.files);
+      }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files.length > 0) {
+        handleSelectedFiles(e.target.files);
+      }
+    });
+
+    async function handleSelectedFiles(fileList) {
+      const files = Array.from(fileList);
+      if (files.length === 0) return;
+
+      showLoader(t('loadingFiles'));
+
+      try {
+        // Check if any file is a ZIP
+        const zipFlags = await Promise.all(files.map(f => isZipFile(f)));
+        const hasZip = zipFlags.some(Boolean);
+
+        if (hasZip) {
+          followersSet.clear();
+          followingSet.clear();
+          pendingSet.clear();
+        }
+
+        let loadedFollowersInBatch = false;
+        let loadedFollowingInBatch = false;
+
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          if (zipFlags[i]) {
+            await processZip(file);
+            loadedFollowersInBatch = followersSet.size > 0;
+            loadedFollowingInBatch = followingSet.size > 0;
+          } else {
+            const text = await file.text();
+            const isJson = file.name.toLowerCase().endsWith('.json') || text.trim().startsWith('{') || text.trim().startsWith('[');
+            const kind = classifySingleFile(file.name, text);
+            const parsedSet = isJson ? parseJSON(text) : parseHTML(text);
+
+            if (kind === 'followers') {
+              if (!loadedFollowersInBatch && !hasZip) {
+                followersSet.clear();
+                loadedFollowersInBatch = true;
+              }
+              parsedSet.forEach(u => followersSet.add(u));
+            } else if (kind === 'following') {
+              if (!loadedFollowingInBatch && !hasZip) {
+                followingSet.clear();
+                loadedFollowingInBatch = true;
+              }
+              parsedSet.forEach(u => followingSet.add(u));
+            } else if (kind === 'pending') {
+              parsedSet.forEach(u => pendingSet.add(u));
+            }
+          }
+        }
+
+        saveCurrentSession();
+        updateUI();
+
+        if (followersSet.size > 0 && followingSet.size > 0) {
+          switchScreen('screen-dashboard');
+        } else if (followersSet.size > 0 && followingSet.size === 0) {
+          showToast(t('toastPartialFollowersOnly')(followersSet.size), 4500);
+        } else if (followingSet.size > 0 && followersSet.size === 0) {
+          showToast(t('toastPartialFollowingOnly')(followingSet.size), 4500);
+        } else {
+          showToast(t('toastNoValidData'), 4500);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast(t('toastError')(err.message), 4500);
+      } finally {
+        fileInput.value = '';
+        hideLoader();
+      }
+    }
+
+    async function processZip(zipFile) {
+      showLoader(t('loadingZip'));
+      const zip = await JSZip.loadAsync(zipFile);
+      const fileNames = Object.keys(zip.files);
+
+      for (const name of fileNames) {
+        if (zip.files[name].dir) continue;
+        const base = name.split(/[/\\]/).pop().toLowerCase();
+
+        if (/^followers(_\d+)?\.(html|json)$/i.test(base)) {
+          const raw = await zip.files[name].async("string");
+          const set = base.endsWith('.json') ? parseJSON(raw) : parseHTML(raw);
+          set.forEach(u => followersSet.add(u));
+        } else if (/^following(_\d+)?\.(html|json)$/i.test(base)) {
+          const raw = await zip.files[name].async("string");
+          const set = base.endsWith('.json') ? parseJSON(raw) : parseHTML(raw);
+          set.forEach(u => followingSet.add(u));
+        } else if (/^pending_follow_requests(_\d+)?\.(html|json)$/i.test(base)) {
+          const raw = await zip.files[name].async("string");
+          const set = base.endsWith('.json') ? parseJSON(raw) : parseHTML(raw);
+          set.forEach(u => pendingSet.add(u));
+        }
+      }
+    }
+
+    function getFilteredLists() {
+      const notFollowingBack = [];
+      const fans = [];
+      const mutual = [];
+
+      // Only compute diff when both sets have data, or show partial gracefully
+      for (const u of followingSet) {
+        if (followersSet.size > 0 && !followersSet.has(u)) {
+          notFollowingBack.push(u);
+        } else if (followersSet.has(u)) {
+          mutual.push(u);
+        }
+      }
+
+      for (const u of followersSet) {
+        if (followingSet.size > 0 && !followingSet.has(u)) {
+          fans.push(u);
+        }
+      }
+
+      return {
+        not_following_back: notFollowingBack.sort(),
+        fans: fans.sort(),
+        mutual: mutual.sort(),
+        pending: Array.from(pendingSet).sort(),
+        all_following: Array.from(followingSet).sort(),
+        all_followers: Array.from(followersSet).sort()
+      };
+    }
+
+    function selectFilterPill(filterType) {
+      currentFilter = filterType;
+      document.querySelectorAll('.pill-btn').forEach(b => {
+        if (b.getAttribute('data-type') === filterType) {
+          b.classList.add('active');
+        } else {
+          b.classList.remove('active');
+        }
+      });
+      updateListTitle();
+      renderList();
+    }
+
+    function updateListTitle() {
+      const activeBtn = document.querySelector(`.pill-btn[data-type="${currentFilter}"]`);
+      if (activeBtn) {
+        document.getElementById('listTitle').textContent = activeBtn.textContent;
+      }
+    }
+
+    function updateUI() {
+      const lists = getFilteredLists();
+
+      document.getElementById('statFollowing').textContent = followingSet.size;
+      document.getElementById('statNotFb').textContent = lists.not_following_back.length;
+      document.getElementById('statFans').textContent = lists.fans.length;
+      document.getElementById('statMutual').textContent = lists.mutual.length;
+
+      document.getElementById('pillCountNotFb').textContent = lists.not_following_back.length;
+      document.getElementById('pillCountFans').textContent = lists.fans.length;
+      document.getElementById('pillCountMutual').textContent = lists.mutual.length;
+      document.getElementById('pillCountPending').textContent = lists.pending.length;
+      document.getElementById('pillCountFollowing').textContent = lists.all_following.length;
+      document.getElementById('pillCountFollowers').textContent = lists.all_followers.length;
+
+      const pendingBtn = document.getElementById('pillPendingBtn');
+      if (pendingSet.size > 0) {
+        pendingBtn.style.display = 'inline-block';
+      } else {
+        pendingBtn.style.display = 'none';
+        if (currentFilter === 'pending') currentFilter = 'not_following_back';
+      }
+
+      // Status banner on import screen
+      const statusCard = document.getElementById('loadedStatusCard');
+      const statusInfo = document.getElementById('loadedStatusInfo');
+      if (followersSet.size > 0 || followingSet.size > 0) {
+        statusCard.classList.add('visible');
+        statusInfo.innerHTML = t('statusSummary')(followersSet.size, followingSet.size);
+      } else {
+        statusCard.classList.remove('visible');
+      }
+
+      updateListTitle();
+      renderList();
+    }
+
+    function renderList() {
+      const lists = getFilteredLists();
+      let target = lists[currentFilter] || [];
+
+      if (searchQuery.trim()) {
+        const q = searchQuery.trim().toLowerCase();
+        target = target.filter(u => u.toLowerCase().includes(q));
+      }
+
+      const ul = document.getElementById('usersList');
+      ul.innerHTML = '';
+
+      if (followersSet.size === 0 && followingSet.size === 0) {
+        ul.innerHTML = `<li style="padding: 30px; text-align: center; color: var(--text-muted); font-size: 13px;">${t('noDataLoaded')}</li>`;
+        return;
+      }
+
+      if (target.length === 0) {
+        ul.innerHTML = `<li style="padding: 24px; text-align: center; color: var(--text-muted); font-size: 13px;">${t('noUserFound')}</li>`;
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      target.forEach((user, idx) => {
+        const li = document.createElement('li');
+        li.className = 'user-row';
+        const isDeleted = user.startsWith('__deleted__');
+        const initial = isDeleted ? '!' : user.replace(/^[_0-9.]+/, '').charAt(0).toUpperCase() || user.charAt(0).toUpperCase();
+
+        li.innerHTML = `
+          <div class="user-left">
+            <span class="user-idx">#${idx + 1}</span>
+            <div class="avatar">${initial}</div>
+            <div class="user-meta">
+              <span class="username-text">${user}</span>
+              ${isDeleted ? `<span class="user-tag">${t('deletedAccountTag')}</span>` : ''}
+            </div>
+          </div>
+          <a class="btn-open-ig" href="https://www.instagram.com/${encodeURIComponent(user)}/" target="_blank" rel="noopener noreferrer">${t('profileBtn')}</a>
+        `;
+        fragment.appendChild(li);
+      });
+      ul.appendChild(fragment);
+    }
+
+    document.querySelectorAll('.pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectFilterPill(btn.getAttribute('data-type'));
+      });
+    });
+
+    const searchInputEl = document.getElementById('searchInput');
+    const searchClearBtn = document.getElementById('searchClearBtn');
+
+    searchInputEl.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      searchClearBtn.style.display = searchQuery ? 'block' : 'none';
+      renderList();
+    });
+
+    searchClearBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInputEl.value = '';
+      searchClearBtn.style.display = 'none';
+      renderList();
+    });
+
+    // Reliable Clipboard Copy with Fallback
+    async function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (e) {
+          // fallback below
+        }
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        return true;
+      } catch (err) {
+        document.body.removeChild(ta);
+        return false;
+      }
+    }
+
+    document.getElementById('copyListBtn').addEventListener('click', async () => {
+      const lists = getFilteredLists();
+      let target = lists[currentFilter] || [];
+      if (searchQuery.trim()) {
+        const q = searchQuery.trim().toLowerCase();
+        target = target.filter(u => u.toLowerCase().includes(q));
+      }
+      if (target.length === 0) return;
+
+      const ok = await copyTextToClipboard(target.join('\n'));
+      if (ok) showToast(t('toastCopied')(target.length));
+    });
+
+    // History Snapshot Save / Delete / Compare
+    document.getElementById('saveSnapshotBtn').addEventListener('click', () => {
+      if (followersSet.size === 0 && followingSet.size === 0) {
+        showToast(t('toastLoadFirst'));
+        return;
+      }
+      const locale = currentLang === 'EN' ? 'en-US' : 'tr-TR';
+      const dateStr = new Date().toLocaleDateString(locale, {
+        day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+      const snapshot = {
+        date: dateStr,
+        timestamp: Date.now(),
+        followers: Array.from(followersSet),
+        following: Array.from(followingSet)
+      };
+
+      const history = JSON.parse(localStorage.getItem('tracklens_history') || '[]');
+      history.unshift(snapshot);
+      localStorage.setItem('tracklens_history', JSON.stringify(history));
+      loadHistory();
+      showToast(t('toastSnapSaved'));
+    });
+
+    function loadHistory() {
+      const list = document.getElementById('historySnapshotsList');
+      const history = JSON.parse(localStorage.getItem('tracklens_history') || '[]');
+      if (history.length === 0) {
+        list.innerHTML = `<li style="padding: 24px; text-align: center; color: var(--text-muted); font-size: 13px;">${t('noHistory')}</li>`;
+        return;
+      }
+
+      list.innerHTML = '';
+      const flwWord = currentLang === 'EN' ? 'Followers' : 'Takipçi';
+      const flgWord = currentLang === 'EN' ? 'Following' : 'Takip';
+
+      history.forEach((h, i) => {
+        const li = document.createElement('li');
+        li.className = 'user-row';
+        li.innerHTML = `
+          <div class="user-left">
+            <span class="user-idx">#${i + 1}</span>
+            <div>
+              <div style="font-weight: 600; font-size: 14px;">${h.date}</div>
+              <div style="font-size: 11px; color: var(--text-muted);">${(h.followers || []).length} ${flwWord} • ${(h.following || []).length} ${flgWord}</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-action" type="button" onclick="compareWithSnapshot(${i})">${t('compareBtn')}</button>
+            <button class="btn-danger-sm" type="button" aria-label="${t('deleteBtn')}" onclick="deleteSnapshot(${i})">🗑️</button>
+          </div>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    window.closeCompareResult = function() {
+      activeCompareIdx = null;
+      document.getElementById('compareResultBox').classList.remove('visible');
+    };
+
+    window.deleteSnapshot = function(idx) {
+      const history = JSON.parse(localStorage.getItem('tracklens_history') || '[]');
+      history.splice(idx, 1);
+      localStorage.setItem('tracklens_history', JSON.stringify(history));
+      closeCompareResult();
+      loadHistory();
+      showToast(t('toastSnapDeleted'));
+    };
+
+    window.compareWithSnapshot = function(idx) {
+      if (followersSet.size === 0) {
+        showToast(t('toastLoadFirst'));
+        return;
+      }
+      const history = JSON.parse(localStorage.getItem('tracklens_history') || '[]');
+      const snap = history[idx];
+      if (!snap) return;
+
+      activeCompareIdx = idx;
+      const oldFollowers = new Set((snap.followers || []).map(u => u.toLowerCase()));
+      const lostFollowers = [];
+      const gainedFollowers = [];
+
+      for (const u of oldFollowers) {
+        if (!followersSet.has(u)) lostFollowers.push(u);
+      }
+      for (const u of followersSet) {
+        if (!oldFollowers.has(u)) gainedFollowers.push(u);
+      }
+
+      const box = document.getElementById('compareResultBox');
+      const renderChips = (arr, color) => {
+        if (arr.length === 0) return `<span style="color:var(--text-muted); font-size:12px;">${t('cmpNone')}</span>`;
+        return arr.map(u => `<a href="https://www.instagram.com/${encodeURIComponent(u)}/" target="_blank" rel="noopener" style="display:inline-block; margin:3px 4px 3px 0; padding:4px 10px; border-radius:8px; background:rgba(255,255,255,0.06); color:${color}; text-decoration:none; font-size:12px; font-weight:600;">@${u} ↗</a>`).join('');
+      };
+
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h4 style="font-size:14px;">${t('cmpHeader')(snap.date)}</h4>
+          <button class="btn-action" type="button" aria-label="${t('closeBtn')}" onclick="closeCompareResult()">✕</button>
+        </div>
+        <div style="margin-bottom:10px;">
+          <div style="font-size:12px; font-weight:700; color:var(--danger); margin-bottom:6px;">🔻 ${t('cmpLost')(lostFollowers.length)}</div>
+          <div>${renderChips(lostFollowers, '#ff6b81')}</div>
+        </div>
+        <div>
+          <div style="font-size:12px; font-weight:700; color:var(--success); margin-bottom:6px;">🔺 ${t('cmpGained')(gainedFollowers.length)}</div>
+          <div>${renderChips(gainedFollowers, '#2ed573')}</div>
+        </div>
+      `;
+      box.classList.add('visible');
+    };
+
+    // Init
+    restoreCurrentSession();
+    applyLanguage();
+  </script>
+</body>
+</html>

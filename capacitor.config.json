@@ -1,0 +1,15 @@
+{
+  "appId": "com.tracklens.unfollowtracker",
+  "appName": "TrackLens Unfollowers",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "backgroundColor": "#0f1117"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "unfollow-tracker-mobile",
+  "version": "1.0.0",
+  "description": "Safe, passwordless Instagram follower and unfollower analyzer for iOS, Android, and Huawei",
+  "main": "index.js",
+  "scripts": {
+    "start": "npx serve dist",
+    "build": "node build.js",
+    "cap:sync": "npx cap sync",
+    "cap:android": "npx cap open android",
+    "cap:ios": "npx cap open ios",
+    "cap:build:android": "cd android && ./gradlew assembleRelease",
+    "release:android": "node scripts/build-release.mjs"
+  },
+  "keywords": [
+    "instagram",
+    "unfollowers",
+    "follower-tracker",
+    "privacy-first"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "jszip": "^3.10.1"
+  },
+  "devDependencies": {
+    "serve": "^14.2.4"
+  }
+}
