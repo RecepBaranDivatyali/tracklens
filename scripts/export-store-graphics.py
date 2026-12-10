@@ -25,12 +25,21 @@ with sync_playwright() as p:
         page.locator(".artboard.banner").screenshot(path=str(out_dir / "feature-graphic-1024x500.png"))
         page.close()
 
-        # 2. 5 Phone Screenshots (1080x1920)
+        # 2. 5 Phone Screenshots (1080x1920 - Google Play & Huawei)
         page = browser.new_page(viewport={"width": 1080, "height": 1920})
         for scene in SCENES:
             page.goto(f"{HTML_URI}?lang={lang}&export={scene}")
             page.locator(".artboard.phone").screenshot(path=str(out_dir / f"{scene}.png"))
         page.close()
-        print(f"Exported {lang}: 1 feature graphic + {len(SCENES)} screenshots -> {out_dir}")
+
+        # 3. 5 iOS App Store Screenshots (1290x2796 - iPhone 6.7"/6.9")
+        ios_dir = OUT_ROOT / f"ios-{lang}"
+        ios_dir.mkdir(parents=True, exist_ok=True)
+        page = browser.new_page(viewport={"width": 1290, "height": 2796})
+        for scene in SCENES:
+            page.goto(f"{HTML_URI}?lang={lang}&export={scene}&ios=1")
+            page.locator(".artboard.phone.ios").screenshot(path=str(ios_dir / f"{scene}.png"))
+        page.close()
+        print(f"Exported {lang}: 1 feature graphic + {len(SCENES)} Play/Huawei + {len(SCENES)} iOS (1290x2796)")
 
     browser.close()

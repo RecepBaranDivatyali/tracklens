@@ -29,6 +29,16 @@
     .artboard { position: relative; overflow: hidden; background: linear-gradient(155deg, #090a0f 0%, #141721 100%); color: #f8fafc; }
     .artboard.banner { width: 1024px; height: 500px; display: flex; align-items: center; justify-content: space-between; padding: 0 72px; }
     .artboard.phone { width: 1080px; height: 1920px; display: flex; flex-direction: column; align-items: center; padding: 110px 76px 0; }
+    .artboard.phone.ios { width: 1290px; height: 2796px; padding: 170px 105px 0; }
+    .artboard.phone.ios .scene-header { margin-bottom: 84px; }
+    .artboard.phone.ios .scene-eyebrow { font-size: 28px; padding: 14px 32px; margin-bottom: 32px; }
+    .artboard.phone.ios .scene-title { font-size: 76px; margin-bottom: 24px; }
+    .artboard.phone.ios .scene-sub { font-size: 35px; max-width: 1020px; }
+    .artboard.phone.ios .phone-frame { width: 1050px; border-width: 12px; border-radius: 78px 78px 0 0; padding: 44px 46px 0; gap: 32px; }
+    .artboard.phone.ios .phone-notch { width: 250px; height: 42px; margin-bottom: 12px; }
+    .artboard.phone.ios .user-row { padding: 30px 28px; }
+    .artboard.phone.ios .dropzone { padding: 86px 44px; }
+    .artboard.phone.ios .trust-item, .artboard.phone.ios .step-card { padding: 34px 30px; }
 
     .glow-red { position: absolute; border-radius: 50%; filter: blur(90px); background: rgba(255, 46, 99, 0.24); pointer-events: none; }
     .glow-green { position: absolute; border-radius: 50%; filter: blur(90px); background: rgba(46, 213, 115, 0.14); pointer-events: none; }
@@ -421,10 +431,10 @@
       `;
     }
 
-    function renderPhoneHTML(lang, scene) {
+    function renderPhoneHTML(lang, scene, isIos = false) {
       const d = DATA[lang];
       return `
-        <div class="artboard phone">
+        <div class="artboard phone ${isIos ? "ios" : ""}">
           <div class="glow-red" style="width:650px;height:650px;right:-180px;top:-140px;"></div>
           <div class="glow-green" style="width:520px;height:520px;left:-160px;top:360px;"></div>
           <div class="scene-header">
@@ -496,8 +506,9 @@
       if (target === "banner") {
         stage.innerHTML = renderBannerHTML(lang);
       } else {
+        const isIos = params.get("ios") === "1";
         const scene = DATA[lang].scenes.find(s => s.id === target) || DATA[lang].scenes[0];
-        stage.innerHTML = renderPhoneHTML(lang, scene);
+        stage.innerHTML = renderPhoneHTML(lang, scene, isIos);
       }
     } else {
       renderGrid();
