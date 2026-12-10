@@ -40,6 +40,14 @@ with sync_playwright() as p:
             page.goto(f"{HTML_URI}?lang={lang}&export={scene}&ios=1")
             page.locator(".artboard.phone.ios").screenshot(path=str(ios_dir / f"{scene}.png"))
         page.close()
-        print(f"Exported {lang}: 1 feature graphic + {len(SCENES)} Play/Huawei + {len(SCENES)} iOS (1290x2796)")
+        # 4. 5 iPad 13-inch Screenshots (2064x2752)
+        ipad_dir = OUT_ROOT / f"ipad-{lang}"
+        ipad_dir.mkdir(parents=True, exist_ok=True)
+        page = browser.new_page(viewport={"width": 2064, "height": 2752})
+        for scene in SCENES:
+            page.goto(f"{HTML_URI}?lang={lang}&export={scene}&ipad=1")
+            page.locator(".artboard.phone.ipad").screenshot(path=str(ipad_dir / f"{scene}.png"))
+        page.close()
+        print(f"Exported {lang}: 1 feature graphic + {len(SCENES)} Play/Huawei + {len(SCENES)} iOS + {len(SCENES)} iPad (2064x2752)")
 
     browser.close()

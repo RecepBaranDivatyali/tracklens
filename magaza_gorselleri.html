@@ -40,6 +40,17 @@
     .artboard.phone.ios .dropzone { padding: 86px 44px; }
     .artboard.phone.ios .trust-item, .artboard.phone.ios .step-card { padding: 34px 30px; }
 
+    .artboard.phone.ipad { width: 2064px; height: 2752px; padding: 140px 220px 0; }
+    .artboard.phone.ipad .scene-header { margin-bottom: 72px; }
+    .artboard.phone.ipad .scene-eyebrow { font-size: 30px; padding: 14px 34px; margin-bottom: 28px; }
+    .artboard.phone.ipad .scene-title { font-size: 82px; margin-bottom: 22px; }
+    .artboard.phone.ipad .scene-sub { font-size: 36px; max-width: 1320px; }
+    .artboard.phone.ipad .phone-frame { width: 1360px; border-width: 14px; border-radius: 76px 76px 0 0; padding: 48px 56px 0; gap: 30px; }
+    .artboard.phone.ipad .phone-notch { width: 280px; height: 36px; margin-bottom: 10px; }
+    .artboard.phone.ipad .user-row { padding: 28px 30px; }
+    .artboard.phone.ipad .dropzone { padding: 82px 48px; }
+    .artboard.phone.ipad .trust-item, .artboard.phone.ipad .step-card { padding: 34px 32px; }
+
     .glow-red { position: absolute; border-radius: 50%; filter: blur(90px); background: rgba(255, 46, 99, 0.24); pointer-events: none; }
     .glow-green { position: absolute; border-radius: 50%; filter: blur(90px); background: rgba(46, 213, 115, 0.14); pointer-events: none; }
 
@@ -431,10 +442,10 @@
       `;
     }
 
-    function renderPhoneHTML(lang, scene, isIos = false) {
+    function renderPhoneHTML(lang, scene, variant = "") {
       const d = DATA[lang];
       return `
-        <div class="artboard phone ${isIos ? "ios" : ""}">
+        <div class="artboard phone ${variant}">
           <div class="glow-red" style="width:650px;height:650px;right:-180px;top:-140px;"></div>
           <div class="glow-green" style="width:520px;height:520px;left:-160px;top:360px;"></div>
           <div class="scene-header">
@@ -506,9 +517,9 @@
       if (target === "banner") {
         stage.innerHTML = renderBannerHTML(lang);
       } else {
-        const isIos = params.get("ios") === "1";
+        const variant = params.get("ipad") === "1" ? "ipad" : (params.get("ios") === "1" ? "ios" : "");
         const scene = DATA[lang].scenes.find(s => s.id === target) || DATA[lang].scenes[0];
-        stage.innerHTML = renderPhoneHTML(lang, scene, isIos);
+        stage.innerHTML = renderPhoneHTML(lang, scene, variant);
       }
     } else {
       renderGrid();
