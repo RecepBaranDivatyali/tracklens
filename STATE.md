@@ -5,7 +5,7 @@
 - Teknoloji: Web + Capacitor 7 (Android + iOS) · %100 cihaz içi yerel analiz (`src/index.html`, `build.js`, `dist/`, `android/`, `ios/`)
 - Güncel Kod Sürümü: **v1.4 (kod 5)** (imzalı `.aab` + `.apk` derlendi, Google Play Kapalı Beta `alpha` ve Genel Müdürlük'e gönderildi) · Mağazada Canlı Sürüm: **v1.4 (kod 5) Kapalı Beta**
 - Web: `https://tracklens-virid.vercel.app` 🟢 (`/privacy` HTTP 200 herkese açık doğrulandı; Vercel + GitHub `RecepBaranDivatyali/tracklens` otomatik yayın bağlı)
-- Mağazalar: Google Play Kapalı Beta 🟢 (`https://play.google.com/apps/testing/com.tracklens.unfollowtracker`, v1.4/kod 5 yüklendi) · Apple App Store 🟡 (v1.4 `.ipa` CI ile App Store Connect'e yüklendi, ilk vitrin/inceleme bekliyor) · Huawei AppGallery (—) · Portföy APK: v1.4 (3.00 MB) HQ'ya gönderildi 🟢
+- Mağazalar: Google Play Kapalı Beta 🟢 (`https://play.google.com/apps/testing/com.tracklens.unfollowtracker`, v1.4/kod 5 yüklendi) · Apple App Store 🟡 (v1.4 incelemeye gönderildi — Apple ID `6845284730`) · Huawei AppGallery (—) · Portföy APK: v1.4 (3.00 MB) HQ'ya gönderildi 🟢
 - Otomasyon: `scripts/build-release.mjs` (`npm run release:android`), yerel `android/keystore.properties` (git-ignored), `.github/workflows/deploy-ios.yml` (Mac'siz iOS CI), Git/GitHub (`RecepBaranDivatyali/tracklens`), Vercel otomatik Web yayını ve TrackLens koyu tema Android splash ekranları hazır.
 
 ## Aktif Görev
@@ -15,12 +15,13 @@ SOHBET_ROLU: yok
 ## Sohbetler Arası Devir (Kaldığımız Yerler)
 - **Geliştirici:** v1.4 (kod 5) geliştirme ve i18n işleri tamamlandı (`src/index.html` varsayılan **EN** + cihaz dili algılamalı **TR**, Ayarlar ekranında dil seçici ve `TrackLens v1.4` etiketi, `build.js` ile `dist/`, kök `index.html`, `android/` ve `ios/` `public/` eşitlemesi; 23/23 otomatik test + SHA-256 eşleşmesi + `gradlew.bat assembleDebug` yeşil). Sürüm **Yayınlayıcı**'ya devredildi; sonraki geliştirme adımı P2'deki karşılaştırmalı zaman serisi / geçmiş rapor grafikleri ve CSV/TXT dışa aktarma özelliğidir.
 - **Pazarlama:** v1.4 için Meta/Instagram telif kurallarına uygun EN (varsayılan) + TR `store-metadata.json`, ASO anahtar kelimeleri ve 5 sahnelik görsel brief (`marketing/ASO_VE_GORSEL_BRIEF.md`) tamamlanıp Yayınlayıcı'ya devredildi. Sonraki adım (P1): Imoley Studio ilk tanıtım videosu (EN + TR) ve lansman içerik kiti.
-- **Yayınlayıcı:** v1.4 (kod 5) imzalı `.aab` + `.apk` derlendi ve Google Play Kapalı Beta (`alpha`) kanalına yüklendi; Play Console gizlilik linki güncellendi; telifsiz EN+TR görseller (`marketing/exports/`) üretilip HQ'ya gönderildi; Mac'siz `.github/workflows/deploy-ios.yml` + 6 GitHub Secret kurulumu tamamlanıp ilk v1.4 `.ipa` App Store Connect'e yüklendi (Run `48435132492` ✅). Sıradaki adımlar: App Store Connect vitrin/gizlilik ayarlarını doldurup incelemeye göndermek, Huawei AppGallery ilk kaydını açmak ve Google Play üretim geçişini takip etmek.
+- **Yayınlayıcı:** v1.4 (kod 5) imzalı `.aab` + `.apk` derlendi ve Google Play Kapalı Beta (`alpha`) kanalına yüklendi; Play Console gizlilik linki ve `en-US` vitrini güncellendi; telifsiz EN+TR Play/Huawei (`1080×1920`), iOS (`1206×2622`) ve iPad (`2064×2752`) görselleri üretilip HQ'ya gönderildi; Apple App Store Connect'te v1.4 incelemeye gönderildi (Apple ID `6845284730`). Sıradaki adımlar: Huawei AppGallery ilk kaydını açıp imzalı APK yüklemek, Google Play `tr-TR` vitrini/üretim geçişini ve Apple inceleme onayını takip etmek.
 
 ## Bilinen Sorunlar
 *(Açık kritik sorun yok.)*
 
 ## Son Değişiklikler
+- 2026-12-10: **[Yayınlayıcı]** iOS 6.3" (`1206×2622`) ve iPad 13" (`2064×2752`) EN+TR ekran görüntüleri üretildi; TrackLens v1.4 Apple App Store Connect'te incelemeye gönderildi (`Apple ID: 6845284730`).
 - 2026-12-10: **[Yayınlayıcı]** `RecepBaranDivatyali/tracklens` GitHub Secrets (6 Apple sırrı) eklendi, `deploy-ios.yml` CocoaPods `App.xcworkspace` + `App`-target imzalaması düzeltildi ve v1.4 `.ipa` macOS runner üzerinden App Store Connect'e başarıyla yüklendi (Run `48435132492`).
 - 2026-12-10: **[Yayınlayıcı]** `magaza_gorselleri.html` telif riskli `"Instagram"` metninden temizlenip EN+TR 5'er ekran görüntüsü (`1080×1920`) ve 1024×500 özellik grafiği (`marketing/exports/`) dışa aktarıldı; 5 yeni ekran görüntüsü `hq.mjs gonder` ile Genel Müdürlük'e gönderildi.
 - 2026-12-10: **[Yayınlayıcı]** Play Console gizlilik politikası linki `https://tracklens-virid.vercel.app/privacy` adresine güncellendi (P0 kapatıldı).
