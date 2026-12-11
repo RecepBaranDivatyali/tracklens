@@ -762,6 +762,9 @@
         <span>📦</span>
         <span id="btnSelectText">Select ZIP or Files</span>
       </button>
+      <button class="btn-action" id="loadDemoBtn" type="button" style="margin-top: 10px; padding: 11px 20px; font-size: 13px; border-radius: 12px;">
+        <span>✨</span> <span id="btnDemoText">Try Sample Data (Demo)</span>
+      </button>
       <input type="file" id="fileInput" class="hidden-file-input" accept=".zip,.json,.html,application/zip,application/x-zip-compressed,application/octet-stream,application/json,text/html" multiple>
 
       <div class="security-badges">
@@ -971,6 +974,8 @@
         importTitle: 'Instagram Verini Yükle',
         importDesc: "Instagram'dan indirdiğin ZIP dosyasını (veya followers/following dosyalarını) doğrudan seç ya da buraya sürükle. Tüm analiz anında cihazında yapılır.",
         btnSelectText: 'ZIP veya Dosya Seç',
+        btnDemoText: 'Örnek Veri ile Dene (Demo)',
+        toastDemoLoaded: 'Örnek veri yüklendi! Tüm özellikleri inceleyebilirsin.',
         badgeNoPass: 'Şifre İstemez',
         badgeLocal: 'Cihazda İşlenir',
         badgeNoBan: 'Sıfır Ban Riski',
@@ -1050,6 +1055,8 @@
         importTitle: 'Import Your Instagram Data',
         importDesc: 'Select or drag & drop the ZIP file (or followers/following files) downloaded from Instagram. All analysis happens locally on your device.',
         btnSelectText: 'Select ZIP or Files',
+        btnDemoText: 'Try Sample Data (Demo)',
+        toastDemoLoaded: 'Sample data loaded! Explore all dashboard and history features.',
         badgeNoPass: 'No Password',
         badgeLocal: 'On-Device Only',
         badgeNoBan: 'Zero Ban Risk',
@@ -1172,7 +1179,7 @@
       document.getElementById('searchClearBtn').setAttribute('aria-label', t('searchClearLabel'));
 
       const textIds = [
-        'brandSubtitle', 'importTitle', 'importDesc', 'btnSelectText',
+        'brandSubtitle', 'importTitle', 'importDesc', 'btnSelectText', 'btnDemoText',
         'badgeNoPass', 'badgeLocal', 'badgeNoBan', 'quickHelpTitle',
         'quickHelpDesc', 'btnReadGuide', 'goToDashboardBtn', 'clearDataBtn',
         'lblNotFb', 'lblFans', 'lblMutual', 'lblFollowing',
@@ -1468,6 +1475,47 @@
       if (e.target.files && e.target.files.length > 0) {
         handleSelectedFiles(e.target.files);
       }
+    });
+
+    function loadSampleDemoData() {
+      followersSet = new Set([
+        'studio.luna', 'nordic.frame', 'atlas.journal', 'echo.design',
+        'mono.journal', 'lumen.labs', 'mira.studio', 'kairo.visuals',
+        'solis.archive', 'deneme_hesap'
+      ]);
+      followingSet = new Set([
+        'studio.luna', 'nordic.frame', 'atlas.journal', 'echo.design',
+        'mono.journal', 'lumen.labs', 'alex.mercer_', 'creative_hub',
+        'pixel.craft', 'urban.sketch', 'deleted_account_01', 'velvet.grid'
+      ]);
+      pendingSet = new Set(['horizon.club', 'nova.editorial']);
+
+      try {
+        const existing = JSON.parse(localStorage.getItem('tracklens_history_v1') || '[]');
+        if (!Array.isArray(existing) || existing.length === 0) {
+          const prevDate = new Date(Date.now() - 7 * 86400000).toLocaleDateString(
+            currentLang === 'EN' ? 'en-US' : 'tr-TR',
+            { day: 'numeric', month: 'long', year: 'numeric' }
+          );
+          localStorage.setItem('tracklens_history_v1', JSON.stringify([{
+            date: prevDate,
+            timestamp: Date.now() - 7 * 86400000,
+            followers: ['studio.luna', 'nordic.frame', 'atlas.journal', 'echo.design', 'mono.journal', 'alex.mercer_', 'pixel.craft', 'mira.studio'],
+            following: ['studio.luna', 'nordic.frame', 'atlas.journal', 'echo.design', 'mono.journal', 'lumen.labs', 'alex.mercer_', 'creative_hub']
+          }]));
+        }
+      } catch (e) {}
+
+      saveCurrentSession();
+      updateUI();
+      loadHistory();
+      switchScreen('screen-dashboard');
+      showToast(t('toastDemoLoaded'), 3500);
+    }
+
+    document.getElementById('loadDemoBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      loadSampleDemoData();
     });
 
     async function handleSelectedFiles(fileList) {

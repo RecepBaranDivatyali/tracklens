@@ -21,6 +21,7 @@ SOHBET_ROLU: yok
 *(Açık kritik sorun yok.)*
 
 ## Son Değişiklikler
+- 2026-12-11: **[Yayınlayıcı]** Apple Guideline 5.6 reddi için `src/index.html` içine tek dokunuşlu **Try Sample Data (Demo)** modu ve `Info.plist` içine `ITSAppUsesNonExemptEncryption=false` eklendi; `build.js` + `npx cap copy` çalıştırılıp yeni iOS build CI'ya gönderildi.
 - 2026-12-10: **[Yayınlayıcı]** iOS 6.3" (`1206×2622`) ve iPad 13" (`2064×2752`) EN+TR ekran görüntüleri üretildi; TrackLens v1.4 Apple App Store Connect'te incelemeye gönderildi (`Apple ID: 6845284730`).
 - 2026-12-10: **[Yayınlayıcı]** `RecepBaranDivatyali/tracklens` GitHub Secrets (6 Apple sırrı) eklendi, `deploy-ios.yml` CocoaPods `App.xcworkspace` + `App`-target imzalaması düzeltildi ve v1.4 `.ipa` macOS runner üzerinden App Store Connect'e başarıyla yüklendi (Run `48435132492`).
 - 2026-12-10: **[Yayınlayıcı]** `magaza_gorselleri.html` telif riskli `"Instagram"` metninden temizlenip EN+TR 5'er ekran görüntüsü (`1080×1920`) ve 1024×500 özellik grafiği (`marketing/exports/`) dışa aktarıldı; 5 yeni ekran görüntüsü `hq.mjs gonder` ile Genel Müdürlük'e gönderildi.
