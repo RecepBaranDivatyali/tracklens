@@ -1135,6 +1135,7 @@
         kpiFollowingDelta: 'Takip Edilen',
         kpiNotFbDelta: 'Geri Takip Etmeyen',
         toastExported: (n, fmt) => `${n} kayıt ${fmt} olarak dışa aktarıldı!`,
+        toastExportCopied: (fmt) => `${fmt} içeriği panoya kopyalandı!`,
         toastNothingToExport: 'Dışa aktarılacak veri bulunamadı.',
         exportReportTitle: 'TrackLens Dışa Aktarma Raporu',
         exportDateLabel: 'Tarih',
@@ -1238,6 +1239,7 @@
         kpiFollowingDelta: 'Following Net',
         kpiNotFbDelta: 'Non-Followers',
         toastExported: (n, fmt) => `Exported ${n} records as ${fmt}!`,
+        toastExportCopied: (fmt) => `${fmt} content copied to clipboard!`,
         toastNothingToExport: 'No data available to export.',
         exportReportTitle: 'TrackLens Export Report',
         exportDateLabel: 'Date',
@@ -1441,6 +1443,7 @@
       followersSet.clear();
       followingSet.clear();
       pendingSet.clear();
+      closeCompareResult();
       saveCurrentSession();
       updateUI();
       showToast(t('toastReset'));
@@ -1985,6 +1988,14 @@
       return target;
     }
 
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     function escapeCsvCell(value) {
       const str = value == null ? '' : String(value);
       if (/[",\r\n]/.test(str)) {
@@ -2021,7 +2032,31 @@
       return header.concat(usernames.map(u => `@${u}`)).join('\r\n') + '\r\n';
     }
 
-    function downloadTextFile(filename, content, mimeType) {
+    async function downloadTextFile(filename, content, mimeType) {
+      const isNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+
+      // On native Android/iOS WebViews, blob <a download> often fails silently; prefer native Web Share sheet, then clipboard fallback
+      if (isNative && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        try {
+          if (typeof File === 'function' && typeof navigator.canShare === 'function') {
+            const file = new File([content], filename, { type: mimeType });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({ title: filename, files: [file] });
+              return 'shared';
+            }
+          }
+          await navigator.share({ title: filename, text: content });
+          return 'shared';
+        } catch (e) {
+          if (e && e.name === 'AbortError') return 'cancelled';
+        }
+      }
+
+      if (isNative) {
+        const copied = await copyTextToClipboard(content);
+        return copied ? 'copied' : false;
+      }
+
       try {
         const blob = new Blob([content], { type: mimeType });
         const url = URL.createObjectURL(blob);
@@ -2033,10 +2068,19 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        return true;
+        return 'downloaded';
       } catch (e) {
         console.error('Export download error:', e);
-        return false;
+        const copied = await copyTextToClipboard(content);
+        return copied ? 'copied' : false;
+      }
+    }
+
+    function notifyExportResult(status, count, fmt) {
+      if (status === 'downloaded' || status === 'shared') {
+        showToast(t('toastExported')(count, fmt));
+      } else if (status === 'copied') {
+        showToast(t('toastExportCopied')(fmt));
       }
     }
 
@@ -2051,18 +2095,18 @@
       if (ok) showToast(t('toastCopied')(target.length));
     });
 
-    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+    document.getElementById('exportCsvBtn').addEventListener('click', async () => {
       const target = getActiveFilteredTarget();
       if (target.length === 0) {
         showToast(t('toastNothingToExport'));
         return;
       }
       const csv = buildListCsv(target, currentFilter);
-      const ok = downloadTextFile(`tracklens-${currentFilter}-${getIsoDateStamp()}.csv`, csv, 'text/csv;charset=utf-8');
-      if (ok) showToast(t('toastExported')(target.length, 'CSV'));
+      const status = await downloadTextFile(`tracklens-${currentFilter}-${getIsoDateStamp()}.csv`, csv, 'text/csv;charset=utf-8');
+      notifyExportResult(status, target.length, 'CSV');
     });
 
-    document.getElementById('exportTxtBtn').addEventListener('click', () => {
+    document.getElementById('exportTxtBtn').addEventListener('click', async () => {
       const target = getActiveFilteredTarget();
       if (target.length === 0) {
         showToast(t('toastNothingToExport'));
@@ -2070,8 +2114,8 @@
       }
       const filterLabel = (document.getElementById('listTitle').textContent || currentFilter).trim();
       const txt = buildListTxt(target, filterLabel);
-      const ok = downloadTextFile(`tracklens-${currentFilter}-${getIsoDateStamp()}.txt`, txt, 'text/plain;charset=utf-8');
-      if (ok) showToast(t('toastExported')(target.length, 'TXT'));
+      const status = await downloadTextFile(`tracklens-${currentFilter}-${getIsoDateStamp()}.txt`, txt, 'text/plain;charset=utf-8');
+      notifyExportResult(status, target.length, 'TXT');
     });
 
     function getStoredHistory() {
@@ -2282,7 +2326,7 @@
         if (i === 0 || i === points.length - 1 || i % step === 0) {
           const x = xFor(i).toFixed(1);
           const anchor = i === 0 ? 'start' : (i === points.length - 1 ? 'end' : 'middle');
-          xLabelsSvg += `<text x="${x}" y="${H - 8}" fill="${p.isLive ? '#f0f3f8' : '#8c93a8'}" font-size="10" font-weight="${p.isLive ? '700' : '500'}" text-anchor="${anchor}">${p.label}</text>`;
+          xLabelsSvg += `<text x="${x}" y="${H - 8}" fill="${p.isLive ? '#f0f3f8' : '#8c93a8'}" font-size="10" font-weight="${p.isLive ? '700' : '500'}" text-anchor="${anchor}">${escapeHtml(p.label)}</text>`;
         }
       });
 
@@ -2292,7 +2336,7 @@
       const makeDots = (key, color, label) => points.map((p, i) => {
         const cx = xFor(i).toFixed(1);
         const cy = yFor(p[key]).toFixed(1);
-        return `<circle cx="${cx}" cy="${cy}" r="${p.isLive ? 4.5 : 3.5}" fill="${color}" stroke="#0f1320" stroke-width="1.5"><title>${p.fullDate}: ${label} ${p[key]}</title></circle>`;
+        return `<circle cx="${cx}" cy="${cy}" r="${p.isLive ? 4.5 : 3.5}" fill="${color}" stroke="#0f1320" stroke-width="1.5"><title>${escapeHtml(p.fullDate)}: ${escapeHtml(label)} ${p[key]}</title></circle>`;
       }).join('');
 
       wrap.innerHTML = `
@@ -2335,15 +2379,15 @@
       `;
     }
 
-    document.getElementById('exportHistoryCsvBtn').addEventListener('click', () => {
+    document.getElementById('exportHistoryCsvBtn').addEventListener('click', async () => {
       const history = getStoredHistory();
       if (history.length === 0) {
         showToast(t('toastNothingToExport'));
         return;
       }
       const csv = buildHistoryCsv(history);
-      const ok = downloadTextFile(`tracklens-history-${getIsoDateStamp()}.csv`, csv, 'text/csv;charset=utf-8');
-      if (ok) showToast(t('toastExported')(history.length, 'CSV'));
+      const status = await downloadTextFile(`tracklens-history-${getIsoDateStamp()}.csv`, csv, 'text/csv;charset=utf-8');
+      notifyExportResult(status, history.length, 'CSV');
     });
 
     // History Snapshot Save / Delete / Compare
@@ -2390,7 +2434,7 @@
           <div class="user-left">
             <span class="user-idx">#${i + 1}</span>
             <div>
-              <div style="font-weight: 600; font-size: 14px;">${h.date}</div>
+              <div style="font-weight: 600; font-size: 14px;">${escapeHtml(h.date)}</div>
               <div style="font-size: 11px; color: var(--text-muted);">${(h.followers || []).length} ${flwWord} • ${(h.following || []).length} ${flgWord}</div>
             </div>
           </div>
@@ -2405,7 +2449,7 @@
 
     let lastComparePayload = null;
 
-    window.exportCompareReport = function(format) {
+    window.exportCompareReport = async function(format) {
       if (!lastComparePayload) {
         showToast(t('toastNothingToExport'));
         return;
@@ -2414,14 +2458,12 @@
       const total = lostFollowers.length + gainedFollowers.length;
       if (format === 'csv') {
         const csv = buildCompareCsv(snapDate, lostFollowers, gainedFollowers);
-        if (downloadTextFile(`tracklens-compare-${getIsoDateStamp()}.csv`, csv, 'text/csv;charset=utf-8')) {
-          showToast(t('toastExported')(total, 'CSV'));
-        }
+        const status = await downloadTextFile(`tracklens-compare-${getIsoDateStamp()}.csv`, csv, 'text/csv;charset=utf-8');
+        notifyExportResult(status, total, 'CSV');
       } else {
         const txt = buildCompareTxt(snapDate, lostFollowers, gainedFollowers);
-        if (downloadTextFile(`tracklens-compare-${getIsoDateStamp()}.txt`, txt, 'text/plain;charset=utf-8')) {
-          showToast(t('toastExported')(total, 'TXT'));
-        }
+        const status = await downloadTextFile(`tracklens-compare-${getIsoDateStamp()}.txt`, txt, 'text/plain;charset=utf-8');
+        notifyExportResult(status, total, 'TXT');
       }
     };
 
@@ -2472,7 +2514,7 @@
 
       box.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <h4 style="font-size:14px;">${t('cmpHeader')(snap.date)}</h4>
+          <h4 style="font-size:14px;">${escapeHtml(t('cmpHeader')(snap.date))}</h4>
           <div class="list-actions">
             <button class="btn-action btn-export" type="button" onclick="exportCompareReport('csv')">${t('cmpExportCsv')}</button>
             <button class="btn-action btn-export" type="button" onclick="exportCompareReport('txt')">${t('cmpExportTxt')}</button>
