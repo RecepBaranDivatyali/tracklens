@@ -375,9 +375,17 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       font-size: 13px;
       color: var(--text-muted);
       gap: 8px;
+    }
+
+    .list-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
     }
 
     .btn-action {
@@ -389,11 +397,21 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s;
+      transition: background 0.15s, border-color 0.15s;
     }
 
     .btn-action:hover {
       background: #2f354d;
+    }
+
+    .btn-export {
+      background: rgba(225, 48, 108, 0.12);
+      border: 1px solid rgba(225, 48, 108, 0.28);
+      color: #ff8ca3;
+    }
+
+    .btn-export:hover {
+      background: rgba(225, 48, 108, 0.22);
     }
 
     .btn-danger-sm {
@@ -521,6 +539,89 @@
 
     .compare-result-box.visible {
       display: block;
+    }
+
+    .chart-card {
+      padding: 16px;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .chart-svg-wrap {
+      background: #0f1320;
+      border: 1px solid var(--surface-border);
+      border-radius: 14px;
+      padding: 10px 8px 6px;
+      overflow: hidden;
+    }
+
+    .chart-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .chart-empty {
+      padding: 20px 12px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .chart-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chart-kpi {
+      background: #0f1320;
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .chart-kpi .kpi-val {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .chart-kpi .kpi-lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
     }
 
     .guide-step {
@@ -820,7 +921,11 @@
     <div class="user-list-card">
       <div class="list-header">
         <span id="listTitle">Not Following Back</span>
-        <button class="btn-action" id="copyListBtn" type="button">Copy List</button>
+        <div class="list-actions">
+          <button class="btn-action" id="copyListBtn" type="button">Copy List</button>
+          <button class="btn-action btn-export" id="exportCsvBtn" type="button">CSV</button>
+          <button class="btn-action btn-export" id="exportTxtBtn" type="button">TXT</button>
+        </div>
       </div>
       <ul class="user-items" id="usersList">
         <li id="emptyListMsg" style="padding: 30px; text-align: center; color: var(--text-muted); font-size: 13px;">No data loaded yet.</li>
@@ -836,11 +941,30 @@
       <button class="btn-primary" id="saveSnapshotBtn" type="button">💾 <span id="btnSaveSnapText">Save Today's Snapshot</span></button>
     </div>
 
+    <div class="history-card chart-card" id="historyChartCard">
+      <div class="chart-header">
+        <div>
+          <h3 id="chartTitle" style="margin-bottom: 2px;">📈 Follower Trend</h3>
+          <p id="chartSubtitle" style="margin-bottom: 0; font-size: 12px;">Track how your followers, following, and non-followers change over time.</p>
+        </div>
+      </div>
+      <div class="chart-legend" id="chartLegend" aria-hidden="true">
+        <span class="legend-item"><span class="legend-dot" style="background: var(--success);"></span><span id="legendFollowers">Followers</span></span>
+        <span class="legend-item"><span class="legend-dot" style="background: var(--primary);"></span><span id="legendFollowing">Following</span></span>
+        <span class="legend-item"><span class="legend-dot" style="background: var(--warning);"></span><span id="legendNotFb">Not Following Back</span></span>
+      </div>
+      <div class="chart-svg-wrap" id="historyChartWrap"></div>
+      <div class="chart-kpis" id="historyChartKpis"></div>
+    </div>
+
     <div class="compare-result-box" id="compareResultBox"></div>
 
     <div class="user-list-card">
       <div class="list-header">
         <span id="savedSnapsHeader">Saved Snapshots</span>
+        <div class="list-actions">
+          <button class="btn-action btn-export" id="exportHistoryCsvBtn" type="button">Export CSV</button>
+        </div>
       </div>
       <ul class="user-items" id="historySnapshotsList"></ul>
     </div>
@@ -996,6 +1120,28 @@
         pillLblAllFollowers: 'Tüm Takipçiler',
         searchPlaceholder: 'Kullanıcı adı ara...',
         copyListBtn: 'Listeyi Kopyala',
+        exportCsvBtn: 'CSV',
+        exportTxtBtn: 'TXT',
+        exportHistoryCsvBtn: 'CSV İndir',
+        chartTitle: '📈 Takipçi Trend Grafiği',
+        chartSubtitle: 'Takipçi, takip edilen ve geri takip etmeyen sayılarının zaman içindeki değişimini gör.',
+        legendFollowers: 'Takipçi',
+        legendFollowing: 'Takip Edilen',
+        legendNotFb: 'Geri Takip Etmeyen',
+        chartEmpty: 'Karşılaştırmalı zaman serisi grafiğini görmek için en az 2 geçmiş kaydı oluştur (veya 1 kayıt + güncel veri yükle).',
+        chartNowLabel: 'Şimdi',
+        chartAriaLabel: 'Zaman içinde karşılaştırmalı takipçi değişim grafiği',
+        kpiFollowersDelta: 'Takipçi Değişimi',
+        kpiFollowingDelta: 'Takip Edilen',
+        kpiNotFbDelta: 'Geri Takip Etmeyen',
+        toastExported: (n, fmt) => `${n} kayıt ${fmt} olarak dışa aktarıldı!`,
+        toastNothingToExport: 'Dışa aktarılacak veri bulunamadı.',
+        exportReportTitle: 'TrackLens Dışa Aktarma Raporu',
+        exportDateLabel: 'Tarih',
+        exportFilterLabel: 'Kategori',
+        exportCountLabel: 'Toplam',
+        cmpExportCsv: 'CSV',
+        cmpExportTxt: 'TXT',
         profileBtn: 'Profil ↗',
         deletedAccountTag: 'Silinmiş / Kapatılmış Hesap',
         noUserFound: 'Bu filtrede kullanıcı bulunamadı.',
@@ -1077,6 +1223,28 @@
         pillLblAllFollowers: 'All Followers',
         searchPlaceholder: 'Search username...',
         copyListBtn: 'Copy List',
+        exportCsvBtn: 'CSV',
+        exportTxtBtn: 'TXT',
+        exportHistoryCsvBtn: 'Export CSV',
+        chartTitle: '📈 Follower Trend',
+        chartSubtitle: 'Track how your followers, following, and non-followers change over time.',
+        legendFollowers: 'Followers',
+        legendFollowing: 'Following',
+        legendNotFb: 'Not Following Back',
+        chartEmpty: 'Save at least 2 snapshots (or load current data alongside 1 snapshot) to view your comparative trend chart.',
+        chartNowLabel: 'Now',
+        chartAriaLabel: 'Comparative follower trend chart over time',
+        kpiFollowersDelta: 'Followers Net',
+        kpiFollowingDelta: 'Following Net',
+        kpiNotFbDelta: 'Non-Followers',
+        toastExported: (n, fmt) => `Exported ${n} records as ${fmt}!`,
+        toastNothingToExport: 'No data available to export.',
+        exportReportTitle: 'TrackLens Export Report',
+        exportDateLabel: 'Date',
+        exportFilterLabel: 'Category',
+        exportCountLabel: 'Total',
+        cmpExportCsv: 'CSV',
+        cmpExportTxt: 'TXT',
         profileBtn: 'Profile ↗',
         deletedAccountTag: 'Deleted / Deactivated Account',
         noUserFound: 'No users found in this filter.',
@@ -1185,6 +1353,8 @@
         'lblNotFb', 'lblFans', 'lblMutual', 'lblFollowing',
         'pillLblNotFb', 'pillLblFans', 'pillLblMutual', 'pillLblPending',
         'pillLblAllFollowing', 'pillLblAllFollowers', 'copyListBtn',
+        'exportCsvBtn', 'exportTxtBtn', 'exportHistoryCsvBtn',
+        'chartTitle', 'chartSubtitle', 'legendFollowers', 'legendFollowing', 'legendNotFb',
         'histTitle', 'histDesc', 'btnSaveSnapText', 'savedSnapsHeader',
         'guideMainTitle', 'guideMainSub', 'gStep1Title', 'gStep2Title',
         'gStep3Title', 'gStep4Title', 'langSettingTitle', 'langSettingDesc',
@@ -1491,18 +1661,27 @@
       pendingSet = new Set(['horizon.club', 'nova.editorial']);
 
       try {
-        const existing = JSON.parse(localStorage.getItem('tracklens_history_v1') || '[]');
+        const existing = JSON.parse(localStorage.getItem('tracklens_history') || '[]');
         if (!Array.isArray(existing) || existing.length === 0) {
-          const prevDate = new Date(Date.now() - 7 * 86400000).toLocaleDateString(
-            currentLang === 'EN' ? 'en-US' : 'tr-TR',
+          const locale = currentLang === 'EN' ? 'en-US' : 'tr-TR';
+          const fmtDate = (daysAgo) => new Date(Date.now() - daysAgo * 86400000).toLocaleDateString(
+            locale,
             { day: 'numeric', month: 'long', year: 'numeric' }
           );
-          localStorage.setItem('tracklens_history_v1', JSON.stringify([{
-            date: prevDate,
-            timestamp: Date.now() - 7 * 86400000,
-            followers: ['studio.luna', 'nordic.frame', 'atlas.journal', 'echo.design', 'mono.journal', 'alex.mercer_', 'pixel.craft', 'mira.studio'],
-            following: ['studio.luna', 'nordic.frame', 'atlas.journal', 'echo.design', 'mono.journal', 'lumen.labs', 'alex.mercer_', 'creative_hub']
-          }]));
+          localStorage.setItem('tracklens_history', JSON.stringify([
+            {
+              date: fmtDate(7),
+              timestamp: Date.now() - 7 * 86400000,
+              followers: ['studio.luna', 'nordic.frame', 'atlas.journal', 'echo.design', 'mono.journal', 'alex.mercer_', 'pixel.craft', 'mira.studio'],
+              following: ['studio.luna', 'nordic.frame', 'atlas.journal', 'echo.design', 'mono.journal', 'lumen.labs', 'alex.mercer_', 'creative_hub', 'pixel.craft']
+            },
+            {
+              date: fmtDate(14),
+              timestamp: Date.now() - 14 * 86400000,
+              followers: ['studio.luna', 'nordic.frame', 'atlas.journal', 'echo.design', 'mono.journal', 'alex.mercer_', 'urban.sketch'],
+              following: ['studio.luna', 'nordic.frame', 'atlas.journal', 'echo.design', 'mono.journal', 'alex.mercer_', 'urban.sketch', 'velvet.grid']
+            }
+          ]));
         }
       } catch (e) {}
 
@@ -1699,6 +1878,7 @@
 
       updateListTitle();
       renderList();
+      renderHistoryChart(getStoredHistory());
     }
 
     function renderList() {
@@ -1795,17 +1975,375 @@
       }
     }
 
-    document.getElementById('copyListBtn').addEventListener('click', async () => {
+    function getActiveFilteredTarget() {
       const lists = getFilteredLists();
       let target = lists[currentFilter] || [];
       if (searchQuery.trim()) {
         const q = searchQuery.trim().toLowerCase();
         target = target.filter(u => u.toLowerCase().includes(q));
       }
-      if (target.length === 0) return;
+      return target;
+    }
+
+    function escapeCsvCell(value) {
+      const str = value == null ? '' : String(value);
+      if (/[",\r\n]/.test(str)) {
+        return '"' + str.replace(/"/g, '""') + '"';
+      }
+      return str;
+    }
+
+    function getIsoDateStamp() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function buildListCsv(usernames, filterKey) {
+      const lines = ['index,username,category,profile_url'];
+      usernames.forEach((user, idx) => {
+        lines.push([
+          idx + 1,
+          escapeCsvCell(user),
+          escapeCsvCell(filterKey),
+          escapeCsvCell(`https://www.instagram.com/${encodeURIComponent(user)}/`)
+        ].join(','));
+      });
+      return '\uFEFF' + lines.join('\r\n') + '\r\n';
+    }
+
+    function buildListTxt(usernames, filterLabel) {
+      const header = [
+        t('exportReportTitle'),
+        `${t('exportDateLabel')}: ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`,
+        `${t('exportFilterLabel')}: ${filterLabel}`,
+        `${t('exportCountLabel')}: ${usernames.length}`,
+        '----------------------------------------'
+      ];
+      return header.concat(usernames.map(u => `@${u}`)).join('\r\n') + '\r\n';
+    }
+
+    function downloadTextFile(filename, content, mimeType) {
+      try {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return true;
+      } catch (e) {
+        console.error('Export download error:', e);
+        return false;
+      }
+    }
+
+    document.getElementById('copyListBtn').addEventListener('click', async () => {
+      const target = getActiveFilteredTarget();
+      if (target.length === 0) {
+        showToast(t('toastNothingToExport'));
+        return;
+      }
 
       const ok = await copyTextToClipboard(target.join('\n'));
       if (ok) showToast(t('toastCopied')(target.length));
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const target = getActiveFilteredTarget();
+      if (target.length === 0) {
+        showToast(t('toastNothingToExport'));
+        return;
+      }
+      const csv = buildListCsv(target, currentFilter);
+      const ok = downloadTextFile(`tracklens-${currentFilter}-${getIsoDateStamp()}.csv`, csv, 'text/csv;charset=utf-8');
+      if (ok) showToast(t('toastExported')(target.length, 'CSV'));
+    });
+
+    document.getElementById('exportTxtBtn').addEventListener('click', () => {
+      const target = getActiveFilteredTarget();
+      if (target.length === 0) {
+        showToast(t('toastNothingToExport'));
+        return;
+      }
+      const filterLabel = (document.getElementById('listTitle').textContent || currentFilter).trim();
+      const txt = buildListTxt(target, filterLabel);
+      const ok = downloadTextFile(`tracklens-${currentFilter}-${getIsoDateStamp()}.txt`, txt, 'text/plain;charset=utf-8');
+      if (ok) showToast(t('toastExported')(target.length, 'TXT'));
+    });
+
+    function getStoredHistory() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem('tracklens_history') || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function computeSnapshotMetrics(followersArr, followingArr) {
+      const flwSet = new Set((followersArr || []).map(u => String(u).toLowerCase()));
+      const flgSet = new Set((followingArr || []).map(u => String(u).toLowerCase()));
+      let notFollowingBack = 0;
+      let mutual = 0;
+      let fans = 0;
+      for (const u of flgSet) {
+        if (flwSet.size > 0 && !flwSet.has(u)) notFollowingBack++;
+        else if (flwSet.has(u)) mutual++;
+      }
+      for (const u of flwSet) {
+        if (flgSet.size > 0 && !flgSet.has(u)) fans++;
+      }
+      return {
+        followers: flwSet.size,
+        following: flgSet.size,
+        notFollowingBack,
+        mutual,
+        fans
+      };
+    }
+
+    function formatShortChartDate(ts, fallbackDate) {
+      if (ts && Number.isFinite(ts)) {
+        const locale = currentLang === 'EN' ? 'en-US' : 'tr-TR';
+        try {
+          return new Date(ts).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+        } catch (e) {}
+      }
+      return String(fallbackDate || '').slice(0, 10);
+    }
+
+    function buildHistorySeries(history, curFollowersSet, curFollowingSet) {
+      const chronological = (history || [])
+        .slice()
+        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+
+      const points = chronological.map(snap => {
+        const m = computeSnapshotMetrics(snap.followers, snap.following);
+        return {
+          label: formatShortChartDate(snap.timestamp, snap.date),
+          fullDate: snap.date || '',
+          timestamp: snap.timestamp || 0,
+          followers: m.followers,
+          following: m.following,
+          notFollowingBack: m.notFollowingBack,
+          mutual: m.mutual,
+          fans: m.fans,
+          isLive: false
+        };
+      });
+
+      const hasCurrent = curFollowersSet && curFollowingSet && (curFollowersSet.size > 0 || curFollowingSet.size > 0);
+      if (hasCurrent) {
+        const curMetrics = computeSnapshotMetrics(Array.from(curFollowersSet), Array.from(curFollowingSet));
+        const last = points[points.length - 1];
+        const isDuplicateRecent = last &&
+          last.followers === curMetrics.followers &&
+          last.following === curMetrics.following &&
+          last.notFollowingBack === curMetrics.notFollowingBack &&
+          (Date.now() - (last.timestamp || 0) < 60000);
+
+        if (!isDuplicateRecent) {
+          points.push({
+            label: t('chartNowLabel'),
+            fullDate: t('chartNowLabel'),
+            timestamp: Date.now(),
+            followers: curMetrics.followers,
+            following: curMetrics.following,
+            notFollowingBack: curMetrics.notFollowingBack,
+            mutual: curMetrics.mutual,
+            fans: curMetrics.fans,
+            isLive: true
+          });
+        }
+      }
+
+      const deltas = points.length >= 2
+        ? {
+            followers: points[points.length - 1].followers - points[0].followers,
+            following: points[points.length - 1].following - points[0].following,
+            notFollowingBack: points[points.length - 1].notFollowingBack - points[0].notFollowingBack
+          }
+        : { followers: 0, following: 0, notFollowingBack: 0 };
+
+      return { points, deltas };
+    }
+
+    function buildHistoryCsv(history) {
+      const chronological = (history || [])
+        .slice()
+        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+      const lines = ['date,timestamp,followers,following,not_following_back,mutual,fans'];
+      chronological.forEach(snap => {
+        const m = computeSnapshotMetrics(snap.followers, snap.following);
+        lines.push([
+          escapeCsvCell(snap.date || ''),
+          snap.timestamp || '',
+          m.followers,
+          m.following,
+          m.notFollowingBack,
+          m.mutual,
+          m.fans
+        ].join(','));
+      });
+      return '\uFEFF' + lines.join('\r\n') + '\r\n';
+    }
+
+    function buildCompareCsv(snapDate, lostFollowers, gainedFollowers) {
+      const lines = ['status,username,snapshot_date,profile_url'];
+      lostFollowers.forEach(u => {
+        lines.push([
+          'unfollowed',
+          escapeCsvCell(u),
+          escapeCsvCell(snapDate),
+          escapeCsvCell(`https://www.instagram.com/${encodeURIComponent(u)}/`)
+        ].join(','));
+      });
+      gainedFollowers.forEach(u => {
+        lines.push([
+          'new_follower',
+          escapeCsvCell(u),
+          escapeCsvCell(snapDate),
+          escapeCsvCell(`https://www.instagram.com/${encodeURIComponent(u)}/`)
+        ].join(','));
+      });
+      return '\uFEFF' + lines.join('\r\n') + '\r\n';
+    }
+
+    function buildCompareTxt(snapDate, lostFollowers, gainedFollowers) {
+      const lines = [
+        t('cmpHeader')(snapDate),
+        '========================================',
+        t('cmpLost')(lostFollowers.length),
+        ...(lostFollowers.length ? lostFollowers.map(u => `- @${u}`) : [`(${t('cmpNone')})`]),
+        '',
+        t('cmpGained')(gainedFollowers.length),
+        ...(gainedFollowers.length ? gainedFollowers.map(u => `+ @${u}`) : [`(${t('cmpNone')})`])
+      ];
+      return lines.join('\r\n') + '\r\n';
+    }
+
+    function formatSignedDelta(n) {
+      if (n > 0) return `+${n}`;
+      return String(n);
+    }
+
+    function renderHistoryChart(history) {
+      const wrap = document.getElementById('historyChartWrap');
+      const kpisEl = document.getElementById('historyChartKpis');
+      const legendEl = document.getElementById('chartLegend');
+      if (!wrap || !kpisEl) return;
+
+      const { points, deltas } = buildHistorySeries(history, followersSet, followingSet);
+      if (points.length < 2) {
+        if (legendEl) legendEl.style.display = 'none';
+        wrap.innerHTML = `<div class="chart-empty">${t('chartEmpty')}</div>`;
+        kpisEl.innerHTML = '';
+        return;
+      }
+
+      if (legendEl) legendEl.style.display = 'flex';
+
+      const W = 560;
+      const H = 200;
+      const padL = 42;
+      const padR = 20;
+      const padT = 16;
+      const padB = 30;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const allVals = points.flatMap(p => [p.followers, p.following, p.notFollowingBack]);
+      const minVal = Math.max(0, Math.min(...allVals));
+      const maxRaw = Math.max(...allVals);
+      const span = Math.max(1, maxRaw - minVal);
+      const yMin = Math.max(0, Math.floor(minVal - span * 0.1));
+      const yMax = Math.ceil(maxRaw + span * 0.15);
+      const yRange = Math.max(1, yMax - yMin);
+
+      const xFor = (i) => padL + (points.length === 1 ? plotW / 2 : (i / (points.length - 1)) * plotW);
+      const yFor = (v) => padT + plotH - ((v - yMin) / yRange) * plotH;
+
+      // 4 horizontal gridlines
+      let gridSvg = '';
+      for (let g = 0; g <= 3; g++) {
+        const val = Math.round(yMin + (yRange * g) / 3);
+        const y = yFor(val).toFixed(1);
+        gridSvg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#232738" stroke-width="1" />`;
+        gridSvg += `<text x="${padL - 6}" y="${Number(y) + 3.5}" fill="#8c93a8" font-size="10" text-anchor="end">${val}</text>`;
+      }
+
+      // X-axis labels (cap at 5 evenly spaced labels so they never overlap)
+      const step = Math.max(1, Math.ceil((points.length - 1) / 4));
+      let xLabelsSvg = '';
+      points.forEach((p, i) => {
+        if (i === 0 || i === points.length - 1 || i % step === 0) {
+          const x = xFor(i).toFixed(1);
+          const anchor = i === 0 ? 'start' : (i === points.length - 1 ? 'end' : 'middle');
+          xLabelsSvg += `<text x="${x}" y="${H - 8}" fill="${p.isLive ? '#f0f3f8' : '#8c93a8'}" font-size="10" font-weight="${p.isLive ? '700' : '500'}" text-anchor="${anchor}">${p.label}</text>`;
+        }
+      });
+
+      const makePolyline = (key) => points.map((p, i) => `${xFor(i).toFixed(1)},${yFor(p[key]).toFixed(1)}`).join(' ');
+      const followersArea = `${padL},${(padT + plotH).toFixed(1)} ${makePolyline('followers')} ${(padL + plotW).toFixed(1)},${(padT + plotH).toFixed(1)}`;
+
+      const makeDots = (key, color, label) => points.map((p, i) => {
+        const cx = xFor(i).toFixed(1);
+        const cy = yFor(p[key]).toFixed(1);
+        return `<circle cx="${cx}" cy="${cy}" r="${p.isLive ? 4.5 : 3.5}" fill="${color}" stroke="#0f1320" stroke-width="1.5"><title>${p.fullDate}: ${label} ${p[key]}</title></circle>`;
+      }).join('');
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('chartAriaLabel')}">
+          <defs>
+            <linearGradient id="tlFollowersGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2ed573" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#2ed573" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          ${gridSvg}
+          <polygon points="${followersArea}" fill="url(#tlFollowersGrad)" />
+          <polyline fill="none" stroke="#ffa502" stroke-width="2" stroke-dasharray="4 3" points="${makePolyline('notFollowingBack')}" />
+          <polyline fill="none" stroke="#e1306c" stroke-width="2.2" points="${makePolyline('following')}" />
+          <polyline fill="none" stroke="#2ed573" stroke-width="2.5" points="${makePolyline('followers')}" />
+          ${makeDots('notFollowingBack', '#ffa502', t('legendNotFb'))}
+          ${makeDots('following', '#e1306c', t('legendFollowing'))}
+          ${makeDots('followers', '#2ed573', t('legendFollowers'))}
+          ${xLabelsSvg}
+        </svg>
+      `;
+
+      const flwColor = deltas.followers > 0 ? 'var(--success)' : (deltas.followers < 0 ? 'var(--danger)' : 'var(--text-muted)');
+      const flgColor = 'var(--text)';
+      const nfbColor = deltas.notFollowingBack < 0 ? 'var(--success)' : (deltas.notFollowingBack > 0 ? 'var(--warning)' : 'var(--text-muted)');
+
+      kpisEl.innerHTML = `
+        <div class="chart-kpi">
+          <div class="kpi-val" style="color:${flwColor};">${formatSignedDelta(deltas.followers)}</div>
+          <div class="kpi-lbl">${t('kpiFollowersDelta')}</div>
+        </div>
+        <div class="chart-kpi">
+          <div class="kpi-val" style="color:${flgColor};">${formatSignedDelta(deltas.following)}</div>
+          <div class="kpi-lbl">${t('kpiFollowingDelta')}</div>
+        </div>
+        <div class="chart-kpi">
+          <div class="kpi-val" style="color:${nfbColor};">${formatSignedDelta(deltas.notFollowingBack)}</div>
+          <div class="kpi-lbl">${t('kpiNotFbDelta')}</div>
+        </div>
+      `;
+    }
+
+    document.getElementById('exportHistoryCsvBtn').addEventListener('click', () => {
+      const history = getStoredHistory();
+      if (history.length === 0) {
+        showToast(t('toastNothingToExport'));
+        return;
+      }
+      const csv = buildHistoryCsv(history);
+      const ok = downloadTextFile(`tracklens-history-${getIsoDateStamp()}.csv`, csv, 'text/csv;charset=utf-8');
+      if (ok) showToast(t('toastExported')(history.length, 'CSV'));
     });
 
     // History Snapshot Save / Delete / Compare
@@ -1825,7 +2363,7 @@
         following: Array.from(followingSet)
       };
 
-      const history = JSON.parse(localStorage.getItem('tracklens_history') || '[]');
+      const history = getStoredHistory();
       history.unshift(snapshot);
       localStorage.setItem('tracklens_history', JSON.stringify(history));
       loadHistory();
@@ -1834,7 +2372,8 @@
 
     function loadHistory() {
       const list = document.getElementById('historySnapshotsList');
-      const history = JSON.parse(localStorage.getItem('tracklens_history') || '[]');
+      const history = getStoredHistory();
+      renderHistoryChart(history);
       if (history.length === 0) {
         list.innerHTML = `<li style="padding: 24px; text-align: center; color: var(--text-muted); font-size: 13px;">${t('noHistory')}</li>`;
         return;
@@ -1864,13 +2403,36 @@
       });
     }
 
+    let lastComparePayload = null;
+
+    window.exportCompareReport = function(format) {
+      if (!lastComparePayload) {
+        showToast(t('toastNothingToExport'));
+        return;
+      }
+      const { snapDate, lostFollowers, gainedFollowers } = lastComparePayload;
+      const total = lostFollowers.length + gainedFollowers.length;
+      if (format === 'csv') {
+        const csv = buildCompareCsv(snapDate, lostFollowers, gainedFollowers);
+        if (downloadTextFile(`tracklens-compare-${getIsoDateStamp()}.csv`, csv, 'text/csv;charset=utf-8')) {
+          showToast(t('toastExported')(total, 'CSV'));
+        }
+      } else {
+        const txt = buildCompareTxt(snapDate, lostFollowers, gainedFollowers);
+        if (downloadTextFile(`tracklens-compare-${getIsoDateStamp()}.txt`, txt, 'text/plain;charset=utf-8')) {
+          showToast(t('toastExported')(total, 'TXT'));
+        }
+      }
+    };
+
     window.closeCompareResult = function() {
       activeCompareIdx = null;
+      lastComparePayload = null;
       document.getElementById('compareResultBox').classList.remove('visible');
     };
 
     window.deleteSnapshot = function(idx) {
-      const history = JSON.parse(localStorage.getItem('tracklens_history') || '[]');
+      const history = getStoredHistory();
       history.splice(idx, 1);
       localStorage.setItem('tracklens_history', JSON.stringify(history));
       closeCompareResult();
@@ -1883,7 +2445,7 @@
         showToast(t('toastLoadFirst'));
         return;
       }
-      const history = JSON.parse(localStorage.getItem('tracklens_history') || '[]');
+      const history = getStoredHistory();
       const snap = history[idx];
       if (!snap) return;
 
@@ -1898,6 +2460,9 @@
       for (const u of followersSet) {
         if (!oldFollowers.has(u)) gainedFollowers.push(u);
       }
+      lostFollowers.sort();
+      gainedFollowers.sort();
+      lastComparePayload = { snapDate: snap.date, lostFollowers, gainedFollowers };
 
       const box = document.getElementById('compareResultBox');
       const renderChips = (arr, color) => {
@@ -1906,9 +2471,13 @@
       };
 
       box.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <h4 style="font-size:14px;">${t('cmpHeader')(snap.date)}</h4>
-          <button class="btn-action" type="button" aria-label="${t('closeBtn')}" onclick="closeCompareResult()">✕</button>
+          <div class="list-actions">
+            <button class="btn-action btn-export" type="button" onclick="exportCompareReport('csv')">${t('cmpExportCsv')}</button>
+            <button class="btn-action btn-export" type="button" onclick="exportCompareReport('txt')">${t('cmpExportTxt')}</button>
+            <button class="btn-action" type="button" aria-label="${t('closeBtn')}" onclick="closeCompareResult()">✕</button>
+          </div>
         </div>
         <div style="margin-bottom:10px;">
           <div style="font-size:12px; font-weight:700; color:var(--danger); margin-bottom:6px;">🔻 ${t('cmpLost')(lostFollowers.length)}</div>
